@@ -1,0 +1,109 @@
+/* 2006 Xbox 360 Blades HD Remaster - OKLCH Token System */
+
+:root {
+  color-scheme: light dark;
+
+  --font-display: "Exo 2", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-sans: "Plus Jakarta Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* 2006 Blade Spine & Header Accents (OKLCH) */
+  --blade-profile: oklch(0.67 0.19 52);
+  --blade-profile-strong: oklch(0.55 0.19 46);
+  --blade-profile-soft: oklch(0.94 0.05 56);
+
+  --blade-projects: oklch(0.64 0.2 135);
+  --blade-projects-strong: oklch(0.5 0.19 135);
+  --blade-projects-soft: oklch(0.94 0.06 135);
+
+  --blade-lab: oklch(0.56 0.19 298);
+  --blade-lab-strong: oklch(0.45 0.19 296);
+  --blade-lab-soft: oklch(0.93 0.05 298);
+
+  --blade-system: oklch(0.57 0.14 238);
+  --blade-system-strong: oklch(0.46 0.14 238);
+  --blade-system-soft: oklch(0.93 0.04 236);
+
+  /* Xbox signature lime & prompt orb accents */
+  --xbox-lime: oklch(0.67 0.21 134);
+  --xbox-lime-bright: oklch(0.76 0.22 132);
+  --xbox-lime-deep: oklch(0.47 0.17 136);
+  --orb-a: oklch(0.62 0.2 138);
+  --orb-b: oklch(0.57 0.21 26);
+  --orb-x: oklch(0.57 0.18 252);
+  --orb-y: oklch(0.76 0.17 85);
+
+  /* Default: Classic 2006 Metallic Silver */
+  --bg-backdrop-top: oklch(0.84 0.014 236);
+  --bg-backdrop-bottom: oklch(0.73 0.018 240);
+  --bg-stage: oklch(0.93 0.008 235);
+  --bg-stage-grad-top: oklch(0.96 0.007 230);
+  --bg-stage-grad-bottom: oklch(0.88 0.012 238);
+  --surface-panel: oklch(0.965 0.006 235);
+  --surface-panel-alt: oklch(0.915 0.01 236);
+  --surface-well: oklch(0.875 0.012 238);
+  --surface-spine-top: oklch(0.93 0.009 235);
+  --surface-spine-bottom: oklch(0.82 0.014 238);
+  --surface-pill: oklch(0.95 0.008 234);
+  --surface-pill-hover: oklch(0.92 0.04 134);
+  --surface-bar: oklch(0.88 0.012 238 / 0.92);
+
+  --ink-primary: oklch(0.22 0.018 242);
+  --ink-secondary: oklch(0.4 0.018 240);
+  --ink-muted: oklch(0.52 0.016 240);
+  --ink-on-accent: oklch(0.985 0.004 230);
+
+  --border-subtle: oklch(0.77 0.015 238);
+  --border-strong: oklch(0.66 0.018 238);
+  --border-specular: oklch(0.99 0.004 230 / 0.85);
+  --shadow-blade: 0 22px 48px oklch(0.2 0.02 242 / 0.2), 0 4px 12px oklch(0.2 0.02 242 / 0.12);
+  --shadow-inset: inset 0 1px 0 oklch(0.99 0.004 230 / 0.88), inset 0 -1px 0 oklch(0.64 0.018 238 / 0.45);
+  --shadow-well: inset 0 2px 5px oklch(0.25 0.02 240 / 0.12), inset 0 -1px 0 oklch(0.99 0.004 230 / 0.75);
+
+  --ease-blade: cubic-bezier(0.22, 1, 0.36, 1);
+  --radius-panel: 12px;
+  --radius-pill: 999px;
+}
+
+/* Reflect meta color-scheme back to CSS cascade */
+:root:has(> head > meta[name="color-scheme"][content="dark"]) {
+  color-scheme: dark;
+}
+
+:root:has(> head > meta[name="color-scheme"][content="light"]) {
+  color-scheme: light;
+}
+
+/* Carbon Dark Theme (2006 Xbox 360 Carbon / Elite inspired) */
+:root[data-theme="carbon"] {
+  --blade-profile-soft: oklch(0.3 0.07 50);
+  --blade-projects-soft: oklch(0.29 0.07 136);
+  --blade-lab-soft: oklch(0.28 0.07 298);
+  --blade-system-soft: oklch(0.28 0.06 238);
+
+  --bg-backdrop-top: oklch(0.18 0.012 248);
+  --bg-backdrop-bottom: oklch(0.12 0.012 252);
+  --bg-stage: oklch(0.21 0.012 248);
+  --bg-stage-grad-top: oklch(0.245 0.013 246);
+  --bg-stage-grad-bottom: oklch(0.185 0.012 250);
+  --surface-panel: oklch(0.25 0.013 248);
+  --surface-panel-alt: oklch(0.22 0.012 248);
+  --surface-well: oklch(0.175 0.012 250);
+  --surface-spine-top: oklch(0.28 0.014 248);
+  --surface-spine-bottom: oklch(0.19 0.012 250);
+  --surface-pill: oklch(0.27 0.014 248);
+  --surface-pill-hover: oklch(0.32 0.06 135);
+  --surface-bar: oklch(0.18 0.012 248 / 0.94);
+
+  --ink-primary: oklch(0.94 0.008 235);
+  --ink-secondary: oklch(0.78 0.012 238);
+  --ink-muted: oklch(0.64 0.014 240);
+  --ink-on-accent: oklch(0.985 0.004 230);
+
+  --border-subtle: oklch(0.33 0.015 248);
+  --border-strong: oklch(0.43 0.018 246);
+  --border-specular: oklch(0.55 0.016 244 / 0.25);
+  --shadow-blade: 0 26px 58px oklch(0.06 0.01 250 / 0.65), 0 4px 14px oklch(0.06 0.01 250 / 0.45);
+  --shadow-inset: inset 0 1px 0 oklch(0.55 0.016 244 / 0.24), inset 0 -1px 0 oklch(0.08 0.01 250 / 0.7);
+  --shadow-well: inset 0 2px 6px oklch(0.06 0.01 250 / 0.55), inset 0 -1px 0 oklch(0.42 0.015 246 / 0.2);
+}

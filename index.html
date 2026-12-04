@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en" data-theme="silver">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NotDomino // jonesy.xyz</title>
+    <meta
+      name="description"
+      content="NotDomino's personal 2006 Xbox 360 Blades dashboard: games, bots, offline AI, desktop widgets, and random builds on jonesy.xyz."
+    />
+    <meta property="og:title" content="NotDomino // jonesy.xyz" />
+    <meta
+      property="og:description"
+      content="Personal portfolio and project hub styled like the 2006 Xbox 360 Blades dashboard. Featuring The Cube, BMO, WikiEdge, and more."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://jonesy.xyz" />
+    <meta name="theme-color" content="#6dbf32" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Exo+2:wght@500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      (function () {
+        try {
+          var pref = localStorage.getItem("jonesy-theme") || "silver";
+          var meta = document.querySelector('meta[name="color-scheme"]');
+          if (pref === "carbon") {
+            document.documentElement.dataset.theme = "carbon";
+            if (meta) meta.content = "dark";
+          } else if (pref === "system") {
+            var isDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+            document.documentElement.dataset.theme = isDark ? "carbon" : "silver";
+            if (meta) meta.content = "light dark";
+          } else {
+            document.documentElement.dataset.theme = "silver";
+            if (meta) meta.content = "light";
+          }
+        } catch (_e) {
+          document.documentElement.dataset.theme = "silver";
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

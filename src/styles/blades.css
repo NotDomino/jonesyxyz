@@ -1,0 +1,842 @@
+/* 2006 Xbox 360 Blades Layout, Glossy Chrome, Curved Spines, and Top-Layer Dialogs */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  font-family: var(--font-sans);
+  color: var(--ink-primary);
+  background:
+    radial-gradient(1100px 620px at 50% -10%, oklch(0.98 0.015 134 / 0.22), transparent 65%),
+    linear-gradient(180deg, var(--bg-backdrop-top) 0%, var(--bg-backdrop-bottom) 100%);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+:root[data-theme="carbon"] body {
+  background:
+    radial-gradient(1000px 580px at 50% -10%, oklch(0.65 0.2 135 / 0.14), transparent 62%),
+    repeating-linear-gradient(
+      135deg,
+      oklch(0.16 0.012 250 / 0.35) 0 3px,
+      transparent 3px 9px
+    ),
+    linear-gradient(180deg, var(--bg-backdrop-top) 0%, var(--bg-backdrop-bottom) 100%);
+}
+
+button,
+a {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--xbox-lime);
+  outline-offset: 2px;
+}
+
+/* Main Dashboard Shell */
+.console-viewport {
+  min-height: 100dvh;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 12px 16px 14px;
+  gap: 10px;
+}
+
+@media (min-width: 860px) {
+  .console-viewport {
+    height: 100dvh;
+    overflow: hidden;
+  }
+}
+
+/* Top Console Bar */
+.console-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 8px 14px;
+  border-radius: 14px;
+  background: linear-gradient(180deg, var(--surface-panel) 0%, var(--surface-panel-alt) 100%);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-inset), 0 6px 20px oklch(0.16 0.02 240 / 0.1);
+}
+
+.orb-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  border: 0;
+  background: transparent;
+  padding: 2px 10px 2px 2px;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  transition: background-color 150ms ease;
+}
+
+.orb-trigger:hover {
+  background: var(--surface-pill-hover);
+}
+
+.orb-sphere {
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  box-shadow:
+    0 2px 8px oklch(0.18 0.04 135 / 0.35),
+    0 0 14px oklch(0.72 0.22 134 / 0.35);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .orb-trigger:hover .orb-sphere {
+    transform: scale(1.06);
+    transition: transform 180ms var(--ease-blade);
+  }
+}
+
+.topbar-brand {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  line-height: 1.1;
+}
+
+.topbar-gamertag {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.05rem;
+  letter-spacing: 0.015em;
+}
+
+.topbar-domain {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+}
+
+.topbar-telemetry {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.telemetry-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  background: var(--surface-well);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-well);
+  color: var(--ink-secondary);
+}
+
+.telemetry-chip-btn {
+  cursor: pointer;
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.telemetry-chip-btn:hover {
+  border-color: var(--xbox-lime);
+  background: var(--surface-pill-hover);
+  color: var(--ink-primary);
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.status-dot-online {
+  background: var(--xbox-lime);
+  box-shadow: 0 0 8px var(--xbox-lime);
+}
+
+.status-dot-standby {
+  background: var(--orb-y);
+  box-shadow: 0 0 8px var(--orb-y);
+}
+
+.status-dot-offline {
+  background: oklch(0.6 0.03 240);
+}
+
+/* Mobile Blade Switcher (Hidden on desktop) */
+.mobile-blade-tabs {
+  display: none;
+}
+
+/* Desktop Blades Stage */
+.blades-chassis {
+  display: flex;
+  align-items: stretch;
+  min-height: 0;
+  gap: 0;
+  position: relative;
+}
+
+.spine-stack {
+  display: flex;
+  align-items: stretch;
+  flex-shrink: 0;
+}
+
+.spine-stack-left {
+  padding-right: 4px;
+}
+
+.spine-stack-right {
+  padding-left: 4px;
+}
+
+/* Iconic Curved Vertical Blade Spine */
+.blade-spine {
+  position: relative;
+  width: 56px;
+  border: 1px solid var(--border-strong);
+  background: linear-gradient(180deg, var(--surface-spine-top) 0%, var(--surface-spine-bottom) 100%);
+  box-shadow: var(--shadow-inset), 0 8px 20px oklch(0.16 0.02 242 / 0.16);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 0;
+  overflow: hidden;
+  transition: filter 160ms ease, border-color 160ms ease;
+}
+
+.blade-spine::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    oklch(1 0 0 / 0.34) 0%,
+    transparent 35%,
+    transparent 72%,
+    oklch(0.15 0.02 240 / 0.16) 100%
+  );
+  pointer-events: none;
+}
+
+.blade-spine-left {
+  border-radius: 14px 28px 28px 14px / 22px 120px 120px 22px;
+  margin-right: -6px;
+}
+
+.blade-spine-right {
+  border-radius: 28px 14px 14px 28px / 120px 22px 22px 120px;
+  margin-left: -6px;
+}
+
+.blade-spine:hover {
+  filter: brightness(1.04);
+  border-color: var(--blade-accent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .blade-spine {
+    transition: transform 200ms var(--ease-blade), filter 160ms ease, border-color 160ms ease;
+  }
+
+  .blade-spine-left:hover {
+    transform: translateX(3px);
+  }
+
+  .blade-spine-right:hover {
+    transform: translateX(-3px);
+  }
+}
+
+.spine-cap {
+  width: 24px;
+  height: 10px;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(180deg, color-mix(in oklch, var(--blade-accent) 75%, white) 0%, var(--blade-accent) 100%);
+  box-shadow: 0 1px 4px oklch(0.16 0.03 240 / 0.3);
+  position: relative;
+  z-index: 1;
+}
+
+.spine-label {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.9rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-primary);
+  position: relative;
+  z-index: 1;
+  user-select: none;
+}
+
+.spine-index {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+  position: relative;
+  z-index: 1;
+}
+
+/* Active Center Blade */
+.active-blade {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  border-radius: 24px / 48px;
+  border: 1px solid var(--border-strong);
+  background: linear-gradient(180deg, var(--bg-stage-grad-top) 0%, var(--bg-stage-grad-bottom) 100%);
+  box-shadow: var(--shadow-blade), var(--shadow-inset);
+  overflow: hidden;
+  position: relative;
+  z-index: 2;
+}
+
+/* 2006 Glossy Blade Header Ribbon */
+.blade-header {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 15px 24px 14px;
+  color: var(--ink-on-accent);
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklch, var(--active-accent) 78%, white) 0%,
+    var(--active-accent) 51%,
+    var(--active-accent-strong) 52%,
+    color-mix(in oklch, var(--active-accent-strong) 88%, black) 100%
+  );
+  border-bottom: 1px solid oklch(0.2 0.02 240 / 0.35);
+  box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.45);
+}
+
+.blade-header-title-wrap {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  min-width: 0;
+}
+
+.blade-header-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 2vw, 1.65rem);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-shadow: 0 1px 2px oklch(0.15 0.03 240 / 0.45);
+}
+
+.blade-header-subtitle {
+  font-size: 0.85rem;
+  font-weight: 500;
+  opacity: 0.92;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.blade-header-pill {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background: oklch(0.14 0.02 240 / 0.28);
+  border: 1px solid oklch(1 0 0 / 0.3);
+  white-space: nowrap;
+}
+
+/* Blade Body Content + Directional Swoosh */
+.blade-stage {
+  flex: 1;
+  padding: 20px 24px 22px;
+  overflow-y: auto;
+  position: relative;
+}
+
+@keyframes blade-enter-right {
+  from {
+    opacity: 0;
+    transform: translateX(34px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes blade-enter-left {
+  from {
+    opacity: 0;
+    transform: translateX(-34px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .blade-stage-anim-right {
+    animation: blade-enter-right 240ms var(--ease-blade) both;
+  }
+  .blade-stage-anim-left {
+    animation: blade-enter-left 240ms var(--ease-blade) both;
+  }
+}
+
+/* Classic 2006 Metallic Panels & Inset Wells */
+.panel-360 {
+  border-radius: var(--radius-panel);
+  background: linear-gradient(180deg, var(--surface-panel) 0%, var(--surface-panel-alt) 100%);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-inset), 0 3px 10px oklch(0.16 0.02 240 / 0.08);
+  padding: 16px 18px;
+}
+
+.well-360 {
+  border-radius: 10px;
+  background: var(--surface-well);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-well);
+  padding: 12px 14px;
+}
+
+/* Classic 360 Selectable Row Pill */
+.blade-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border-subtle);
+  background: linear-gradient(180deg, var(--surface-panel) 0%, var(--surface-panel-alt) 100%);
+  box-shadow: var(--shadow-inset);
+  cursor: pointer;
+  text-align: left;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.blade-row:hover,
+.blade-row[aria-selected="true"],
+.blade-row[data-active="true"] {
+  border-color: var(--xbox-lime);
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklch, var(--xbox-lime) 26%, var(--surface-panel)) 0%,
+    color-mix(in oklch, var(--xbox-lime) 14%, var(--surface-panel-alt)) 100%
+  );
+}
+
+/* Primary 2006 Glossy Green Action Button */
+.btn-360 {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 9px 16px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-strong);
+  background: linear-gradient(180deg, var(--surface-panel) 0%, var(--surface-panel-alt) 100%);
+  box-shadow: var(--shadow-inset);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.88rem;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  cursor: pointer;
+  transition: filter 140ms ease, border-color 140ms ease;
+}
+
+.btn-360:hover {
+  border-color: var(--xbox-lime);
+  filter: brightness(1.03);
+}
+
+.btn-360-primary {
+  color: var(--ink-on-accent);
+  border-color: var(--xbox-lime-deep);
+  background: linear-gradient(
+    180deg,
+    var(--xbox-lime-bright) 0%,
+    var(--xbox-lime) 50%,
+    var(--xbox-lime-deep) 100%
+  );
+  box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.45), 0 3px 10px oklch(0.35 0.14 135 / 0.28);
+  text-shadow: 0 1px 1px oklch(0.18 0.05 135 / 0.5);
+}
+
+.btn-360-primary:hover {
+  filter: brightness(1.06);
+}
+
+/* Bottom Console Action Bar */
+.console-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 8px 14px;
+  border-radius: 14px;
+  background: var(--surface-bar);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-inset);
+}
+
+.prompt-group {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.console-prompt {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 10px 4px 6px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--ink-secondary);
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.console-prompt:hover {
+  background: var(--surface-panel);
+  border-color: var(--border-subtle);
+  color: var(--ink-primary);
+}
+
+.btn-cap {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 50%;
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: var(--ink-on-accent);
+  box-shadow: inset 0 1px 1px oklch(1 0 0 / 0.5), 0 1px 3px oklch(0.14 0.02 240 / 0.35);
+}
+
+.btn-cap-a {
+  background: radial-gradient(circle at 35% 30%, var(--xbox-lime-bright), var(--orb-a));
+}
+
+.btn-cap-b {
+  background: radial-gradient(circle at 35% 30%, oklch(0.72 0.21 26), var(--orb-b));
+}
+
+.btn-cap-bumper {
+  border-radius: 7px;
+  background: linear-gradient(180deg, oklch(0.68 0.015 240), oklch(0.48 0.016 240));
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+}
+
+.btn-cap-guide {
+  background: radial-gradient(circle at 35% 30%, oklch(0.92 0.03 134), oklch(0.55 0.16 134));
+  color: oklch(0.2 0.05 135);
+}
+
+/* Native Top-Layer Dialogs (Modern Web Guidance) */
+dialog.dialog-360 {
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: 18px;
+  background: linear-gradient(180deg, var(--bg-stage-grad-top) 0%, var(--bg-stage-grad-bottom) 100%);
+  color: var(--ink-primary);
+  box-shadow: var(--shadow-blade), var(--shadow-inset);
+  max-width: min(860px, calc(100vw - 24px));
+  width: 100%;
+  max-height: calc(100svh - 32px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+dialog.dialog-360[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+dialog.dialog-360::backdrop,
+dialog.guide-dialog::backdrop {
+  background: oklch(0.1 0.02 248 / 0.58);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+/* Slide-Over Xbox Guide Drawer (<dialog>) */
+dialog.guide-dialog {
+  margin: 0;
+  padding: 0;
+  inset: 0 auto 0 0;
+  width: min(360px, 88vw);
+  max-width: none;
+  height: 100svh;
+  max-height: none;
+  border: 0;
+  border-right: 2px solid var(--xbox-lime);
+  border-radius: 0 22px 22px 0 / 0 80px 80px 0;
+  background: linear-gradient(180deg, var(--bg-stage-grad-top) 0%, var(--bg-stage-grad-bottom) 100%);
+  color: var(--ink-primary);
+  box-shadow: var(--shadow-blade);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+dialog.guide-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog.guide-dialog[open] {
+    animation: guide-slide-in 210ms var(--ease-blade) both;
+  }
+
+  dialog.dialog-360[open] {
+    animation: modal-pop-in 200ms var(--ease-blade) both;
+  }
+}
+
+@keyframes guide-slide-in {
+  from {
+    opacity: 0;
+    transform: translateX(-28px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes modal-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Achievement Unlocked Toast Pill */
+.achievement-toast-wrap {
+  position: fixed;
+  left: 50%;
+  bottom: 22px;
+  transform: translateX(-50%);
+  z-index: 90;
+  pointer-events: none;
+}
+
+.achievement-toast {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 18px 10px 12px;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(180deg, oklch(0.32 0.016 245) 0%, oklch(0.2 0.015 248) 100%);
+  border: 1.5px solid var(--xbox-lime);
+  color: oklch(0.96 0.006 235);
+  box-shadow:
+    0 12px 32px oklch(0.08 0.02 248 / 0.55),
+    0 0 22px oklch(0.67 0.21 134 / 0.3),
+    inset 0 1px 0 oklch(1 0 0 / 0.25);
+  min-width: min(360px, calc(100vw - 28px));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .achievement-toast {
+    animation: achievement-pop 280ms var(--ease-blade) both;
+  }
+}
+
+@keyframes achievement-pop {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.achievement-orb {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 35% 30%, var(--xbox-lime-bright), var(--xbox-lime-deep));
+  color: oklch(0.16 0.04 135);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 0.78rem;
+  box-shadow: 0 0 12px oklch(0.72 0.22 134 / 0.6);
+}
+
+/* Gamercard Rep Stars & Utility Tags */
+.tag-360 {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 500;
+  background: var(--surface-well);
+  border: 1px solid var(--border-subtle);
+  color: var(--ink-secondary);
+}
+
+.section-label {
+  margin: 0 0 10px;
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+/* Responsive Breakpoint for Mobile / Narrow Viewports */
+@media (max-width: 859px) {
+  .console-viewport {
+    padding: 8px 10px 10px;
+    gap: 8px;
+  }
+
+  .console-topbar {
+    padding: 7px 10px;
+  }
+
+  .topbar-domain {
+    font-size: 0.68rem;
+    white-space: nowrap;
+  }
+
+  .topbar-telemetry .telemetry-hide-mobile {
+    display: none;
+  }
+
+  .mobile-blade-tabs {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .mobile-blade-tab {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    padding: 8px 4px;
+    border-radius: 12px;
+    border: 1px solid var(--border-subtle);
+    background: linear-gradient(180deg, var(--surface-panel) 0%, var(--surface-panel-alt) 100%);
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 0.76rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    cursor: pointer;
+    box-shadow: var(--shadow-inset);
+  }
+
+  .mobile-blade-tab[aria-selected="true"] {
+    color: var(--ink-on-accent);
+    border-color: var(--tab-accent-strong);
+    background: linear-gradient(
+      180deg,
+      color-mix(in oklch, var(--tab-accent) 78%, white) 0%,
+      var(--tab-accent) 55%,
+      var(--tab-accent-strong) 100%
+    );
+  }
+
+  .mobile-blade-tab[aria-selected="true"]::after {
+    content: "";
+    position: absolute;
+    inset: auto 10px 2px;
+    border-block-end: 2px solid oklch(1 0 0 / 0.75);
+  }
+
+  .spine-stack {
+    display: none;
+  }
+
+  .blades-chassis {
+    min-height: 0;
+  }
+
+  .active-blade {
+    border-radius: 16px;
+  }
+
+  .blade-header {
+    padding: 12px 14px;
+  }
+
+  .blade-header-subtitle {
+    display: none;
+  }
+
+  .blade-stage {
+    padding: 14px;
+  }
+
+  .console-footer {
+    padding: 7px 10px;
+  }
+}

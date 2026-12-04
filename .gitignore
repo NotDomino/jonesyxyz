@@ -1,0 +1,30 @@
+# Dependencies and build output
+node_modules/
+dist/
+.wrangler/
+
+# Local environment files
+.env
+.env.*
+!.env.example
+
+# Test artifacts
+test-results/
+playwright-report/
+blob-report/
+
+# Local agent tooling (never commit)
+.agents/
+skills-lock.json
+
+# Syncthing metadata (never commit)
+.stfolder/
+.stignore
+.stversions/
+*.sync-conflict-*
+
+# Editor / OS junk
+.DS_Store
+Thumbs.db
+*.log
+*.swp

@@ -11,7 +11,7 @@ Personal portfolio and project hub for **NotDomino**, styled as a 2006 HD Remast
   - Keyboard (`ArrowLeft`/`ArrowRight`, `Q`/`E`, `ArrowUp`/`ArrowDown`, `Enter`, `Esc`, `G`) and live **Gamepad API** controller navigation (`LB`/`RB`, D-Pad, `A`, `B`, Guide).
   - Slide-over **Console Guide** and **Project Dossier** dialogs built on native `<dialog>`.
   - Unlockable **Achievement** toasts (`100G` total) persisted in `localStorage`.
-- **Live BMO Status Signal:** Cloudflare Pages Function (`functions/api/bmo-status.ts`) queries `https://bmo.jonesy.xyz/api/status` with a 3-second timeout and 30-second edge cache.
+- **Live BMO Status Signal:** Cloudflare Worker (`worker/index.ts` + `worker/bmo-status.ts`) queries `https://bmo.jonesy.xyz/api/status` with a 3-second timeout and 30-second edge cache.
 
 ## Local Development
 
@@ -33,11 +33,10 @@ npm run test:e2e
 - Edit `src/data/projects.ts` to add or update builds (swap `coverImage` to any asset under `public/media/` to replace stylized cover art with a real screenshot).
 - Edit `src/data/devlog.ts` to append new Lab & Devlog updates.
 
-## Cloudflare Pages Deployment
+## Cloudflare Workers Deployment
 
-1. In Cloudflare Dashboard -> **Workers & Pages** -> **Create** -> **Pages** -> **Connect to Git**, select `NotDomino/jonesyxyz`.
+1. In Cloudflare Dashboard -> **Workers & Pages** -> **Create** -> **Workers** -> **Import a repository**, select `NotDomino/jonesyxyz`.
 2. Set:
-   - **Production branch:** `main`
    - **Build command:** `npm run build`
-   - **Build output directory:** `dist`
-3. Attach the custom domain `jonesy.xyz`. Cloudflare Pages automatically compiles `functions/api/bmo-status.ts` alongside `dist/`.
+   - **Deploy command:** `npx wrangler deploy`
+3. Attach the custom domain `jonesy.xyz` under **Settings -> Domains & Routes**. Wrangler deploys both `./dist` static assets and the `/api/bmo-status` Worker route automatically on every push to `main`.

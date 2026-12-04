@@ -81,15 +81,3 @@ export async function fetchBmoStatus(
     clearTimeout(timer);
   }
 }
-
-export const onRequestGet: PagesFunction = async () => {
-  const payload = await fetchBmoStatus();
-  return new Response(JSON.stringify(payload), {
-    status: 200,
-    headers: {
-      "Content-Type": "application/json; charset=utf-8",
-      "Cache-Control": "public, max-age=30, s-maxage=30",
-      "X-Content-Type-Options": "nosniff",
-    },
-  });
-};

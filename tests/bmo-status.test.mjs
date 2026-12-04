@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { fetchBmoStatus, normalizeBmoStatus } from "../functions/api/bmo-status.ts";
+import { fetchBmoStatus, normalizeBmoStatus } from "../worker/bmo-status.ts";
 
 test("normalizeBmoStatus maps an online bot payload cleanly", () => {
   const result = normalizeBmoStatus(

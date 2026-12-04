@@ -1,5 +1,11 @@
 {
   "name": "jonesyxyz",
   "compatibility_date": "2026-12-01",
-  "pages_build_output_dir": "dist"
+  "main": "worker/index.ts",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  }
 }

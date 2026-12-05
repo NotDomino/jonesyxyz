@@ -1,6 +1,10 @@
 {
   "name": "jonesyxyz",
   "compatibility_date": "2026-12-01",
+  "routes": [
+    { "pattern": "jonesy.xyz/*", "zone_name": "jonesy.xyz" },
+    { "pattern": "www.jonesy.xyz/*", "zone_name": "jonesy.xyz" }
+  ],
   "main": "worker/index.ts",
   "assets": {
     "directory": "./dist",

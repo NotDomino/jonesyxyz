@@ -1,30 +1,30 @@
 import { useEffect, useRef } from "react";
-import type { BladeId, BmoStatusResponse, ThemePreference } from "../types";
-import { BLADES } from "../data/blades";
+import type { BmoStatusResponse, PivotId, ThemePreference } from "../types";
+import { PIVOTS } from "../data/pivots";
 import { MAX_GAMERSCORE, useAchievements } from "../lib/achievements";
 import { consoleSound } from "../lib/sound";
 import { GamerpicAvatar, XboxOrb } from "./CoverArt";
 
 interface GuideDrawerProps {
   open: boolean;
-  activeBlade: BladeId;
+  activePivot: PivotId;
   themePreference: ThemePreference;
   soundEnabled: boolean;
   bmoStatus: BmoStatusResponse | null;
   onClose: () => void;
-  onSelectBlade: (id: BladeId) => void;
+  onSelectPivot: (id: PivotId) => void;
   onChangeTheme: (pref: ThemePreference) => void;
   onToggleSound: () => void;
 }
 
 export function GuideDrawer({
   open,
-  activeBlade,
+  activePivot,
   themePreference,
   soundEnabled,
   bmoStatus,
   onClose,
-  onSelectBlade,
+  onSelectPivot,
   onChangeTheme,
   onToggleSound,
 }: GuideDrawerProps) {
@@ -88,40 +88,38 @@ export function GuideDrawer({
   return (
     <dialog
       ref={dialogRef}
-      className="guide-dialog"
+      className="metro-guide"
       aria-labelledby="guide-drawer-title"
       data-testid="guide-drawer"
+      {...({ closedby: "any" } as Record<string, string>)}
     >
+      {/* Flat Metro Green Header */}
       <div
         style={{
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",
-          padding: "16px 18px",
-          borderBottom: "1px solid var(--border-subtle)",
-          background:
-            "linear-gradient(180deg, oklch(0.66 0.2 135) 0%, oklch(0.5 0.19 135) 100%)",
-          color: "var(--ink-on-accent)",
+          padding: "14px 18px",
+          background: "var(--metro-green)",
+          color: "var(--ink-on-tile)",
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-          <XboxOrb size={32} />
+          <XboxOrb size={30} />
           <div>
             <h1
               id="guide-drawer-title"
               style={{
                 margin: 0,
-                fontFamily: "var(--font-display)",
-                fontSize: "1.05rem",
-                fontWeight: 800,
-                letterSpacing: "0.05em",
-                textTransform: "uppercase",
+                fontSize: "1.15rem",
+                fontWeight: 400,
+                lineHeight: 1.1,
               }}
             >
-              Console Guide
+              Xbox Guide
             </h1>
-            <div style={{ fontSize: "0.75rem", opacity: 0.9, fontFamily: "var(--font-mono)" }}>
-              NotDomino // jonesy.xyz
+            <div style={{ fontSize: "0.74rem", opacity: 0.9, fontFamily: "var(--font-mono)" }}>
+              NotDomino · jonesy.xyz
             </div>
           </div>
         </div>
@@ -132,8 +130,8 @@ export function GuideDrawer({
             consoleSound.play("back");
             onClose();
           }}
-          className="btn-360"
-          style={{ padding: "5px 12px", fontSize: "0.78rem", color: "var(--ink-primary)" }}
+          className="metro-btn"
+          style={{ padding: "5px 12px", fontSize: "0.78rem" }}
         >
           Close
         </button>
@@ -143,26 +141,25 @@ export function GuideDrawer({
         style={{
           flex: 1,
           overflowY: "auto",
-          padding: "16px 18px",
-          display: "flex",
-          flexDirection: "column",
+          padding: "16px 18px 18px",
+          display: "grid",
           gap: 16,
         }}
       >
         {/* Mini Gamercard */}
-        <div className="panel-360" style={{ display: "flex", alignItems: "center", gap: 12 }}>
-          <GamerpicAvatar size={54} />
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: 12,
+            padding: 12,
+            background: "var(--sheet-panel)",
+          }}
+        >
+          <GamerpicAvatar size={52} />
           <div style={{ minWidth: 0 }}>
-            <div style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: "1rem" }}>
-              NotDomino
-            </div>
-            <div
-              style={{
-                fontFamily: "var(--font-mono)",
-                fontSize: "0.76rem",
-                color: "var(--ink-secondary)",
-              }}
-            >
+            <div style={{ fontWeight: 600, fontSize: "1rem" }}>NotDomino</div>
+            <div style={{ fontFamily: "var(--font-mono)", fontSize: "0.75rem", color: "var(--ink-on-tile-muted)" }}>
               {gamerscore} / {MAX_GAMERSCORE}G ({unlockedIds.length} unlocked)
             </div>
             <div
@@ -170,10 +167,10 @@ export function GuideDrawer({
                 display: "inline-flex",
                 alignItems: "center",
                 gap: 6,
-                marginTop: 4,
+                marginTop: 3,
                 fontFamily: "var(--font-mono)",
                 fontSize: "0.72rem",
-                color: "var(--ink-muted)",
+                color: "var(--ink-on-tile-muted)",
               }}
             >
               <span className={`status-dot status-dot-${bmoState}`} />
@@ -182,38 +179,27 @@ export function GuideDrawer({
           </div>
         </div>
 
-        {/* Blade Quick Jump */}
+        {/* Pivot Quick Jump */}
         <div>
-          <p className="section-label">Jump to Blade</p>
-          <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-            {BLADES.map((blade) => {
-              const isActive = blade.id === activeBlade;
+          <p className="metro-section-kicker">Dashboard Tabs</p>
+          <div style={{ display: "grid", gap: 4 }}>
+            {PIVOTS.map((pivot) => {
+              const isActive = pivot.id === activePivot;
               return (
                 <button
-                  key={blade.id}
+                  key={pivot.id}
                   type="button"
-                  className="blade-row"
+                  className="metro-row"
                   data-active={isActive}
                   onClick={() => {
-                    onSelectBlade(blade.id);
+                    onSelectPivot(pivot.id);
                     onClose();
                   }}
                 >
-                  <span style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                    <span
-                      aria-hidden="true"
-                      style={{
-                        width: 10,
-                        height: 10,
-                        borderRadius: 999,
-                        background: blade.colorVar,
-                      }}
-                    />
-                    <span style={{ fontFamily: "var(--font-display)", fontWeight: 700 }}>
-                      {blade.label}
-                    </span>
+                  <span style={{ fontSize: "0.98rem", fontWeight: isActive ? 600 : 400, textTransform: "lowercase" }}>
+                    {pivot.label}
                   </span>
-                  <span style={{ fontFamily: "var(--font-mono)", fontSize: "0.72rem", color: "var(--ink-muted)" }}>
+                  <span style={{ fontFamily: "var(--font-mono)", fontSize: "0.7rem", opacity: 0.85 }}>
                     {isActive ? "ACTIVE" : "OPEN"}
                   </span>
                 </button>
@@ -224,33 +210,39 @@ export function GuideDrawer({
 
         {/* Quick Preferences */}
         <div>
-          <p className="section-label">Quick Preferences</p>
-          <div className="well-360" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
-              <span style={{ fontSize: "0.85rem", fontWeight: 600 }}>Theme</span>
+          <p className="metro-section-kicker">Quick Preferences</p>
+          <div style={{ display: "grid", gap: 10, padding: 12, background: "var(--sheet-panel)" }}>
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, flexWrap: "wrap" }}>
+              <span style={{ fontSize: "0.86rem" }}>Theme</span>
               <div style={{ display: "flex", gap: 4 }}>
-                {(["silver", "carbon", "system"] as ThemePreference[]).map((pref) => (
+                {(
+                  [
+                    { id: "silver", label: "Silver" },
+                    { id: "carbon", label: "Dark" },
+                    { id: "system", label: "System" },
+                  ] as const
+                ).map((item) => (
                   <button
-                    key={pref}
+                    key={item.id}
                     type="button"
-                    onClick={() => onChangeTheme(pref)}
-                    className={`btn-360 ${themePreference === pref ? "btn-360-primary" : ""}`}
-                    style={{ padding: "5px 10px", fontSize: "0.74rem", textTransform: "capitalize" }}
-                    data-testid={`guide-theme-${pref}`}
+                    onClick={() => onChangeTheme(item.id)}
+                    className={`metro-btn ${themePreference === item.id ? "metro-btn-green" : ""}`}
+                    style={{ padding: "5px 10px", fontSize: "0.75rem" }}
+                    data-testid={`guide-theme-${item.id}`}
                   >
-                    {pref}
+                    {item.label}
                   </button>
                 ))}
               </div>
             </div>
 
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
-              <span style={{ fontSize: "0.85rem", fontWeight: 600 }}>UI Sound Effects</span>
+              <span style={{ fontSize: "0.86rem" }}>UI Sound Effects</span>
               <button
                 type="button"
                 onClick={onToggleSound}
-                className={`btn-360 ${soundEnabled ? "btn-360-primary" : ""}`}
-                style={{ padding: "5px 12px", fontSize: "0.74rem" }}
+                className={`metro-btn ${soundEnabled ? "metro-btn-green" : ""}`}
+                style={{ padding: "5px 12px", fontSize: "0.75rem" }}
               >
                 {soundEnabled ? "On" : "Muted"}
               </button>
@@ -260,17 +252,16 @@ export function GuideDrawer({
 
         {/* External Links */}
         <div>
-          <p className="section-label">External Links</p>
-          <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+          <p className="metro-section-kicker">External Links</p>
+          <div style={{ display: "grid", gap: 4 }}>
             <a
               href="https://github.com/NotDomino"
               target="_blank"
               rel="noreferrer"
-              className="blade-row"
-              style={{ textDecoration: "none" }}
+              className="metro-row"
             >
-              <span style={{ fontWeight: 600 }}>GitHub (@NotDomino)</span>
-              <span style={{ fontFamily: "var(--font-mono)", fontSize: "0.74rem", color: "var(--ink-muted)" }}>
+              <span>GitHub (@NotDomino)</span>
+              <span style={{ fontFamily: "var(--font-mono)", fontSize: "0.72rem", opacity: 0.8 }}>
                 OPEN
               </span>
             </a>
@@ -278,11 +269,10 @@ export function GuideDrawer({
               href="https://bmo.jonesy.xyz"
               target="_blank"
               rel="noreferrer"
-              className="blade-row"
-              style={{ textDecoration: "none" }}
+              className="metro-row"
             >
-              <span style={{ fontWeight: 600 }}>BMO Music Deck</span>
-              <span style={{ fontFamily: "var(--font-mono)", fontSize: "0.74rem", color: "var(--ink-muted)" }}>
+              <span>BMO Music Deck</span>
+              <span style={{ fontFamily: "var(--font-mono)", fontSize: "0.72rem", opacity: 0.8 }}>
                 bmo.jonesy.xyz
               </span>
             </a>

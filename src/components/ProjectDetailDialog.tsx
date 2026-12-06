@@ -42,7 +42,7 @@ export function ProjectDetailDialog({
       onClose();
     };
 
-    // Light dismiss fallback when closedby="any" is unsupported (e.g. Safari)
+    // Light dismiss fallback when closedby="any" is unsupported
     let pressedOutside = false;
     const isOutside = (e: PointerEvent) => {
       const rect = dialog.getBoundingClientRect();
@@ -80,7 +80,7 @@ export function ProjectDetailDialog({
   return (
     <dialog
       ref={dialogRef}
-      className="dialog-360"
+      className="metro-dialog"
       aria-labelledby="project-detail-title"
       data-testid="project-detail-dialog"
       {...({ closedby: "any" } as Record<string, string>)}
@@ -93,11 +93,9 @@ export function ProjectDetailDialog({
               alignItems: "center",
               justifyContent: "space-between",
               gap: 12,
-              padding: "14px 20px",
-              color: "var(--ink-on-accent)",
-              background:
-                "linear-gradient(180deg, color-mix(in oklch, var(--blade-projects) 78%, white) 0%, var(--blade-projects) 51%, var(--blade-projects-strong) 52%, color-mix(in oklch, var(--blade-projects-strong) 88%, black) 100%)",
-              borderBottom: "1px solid oklch(0.2 0.02 240 / 0.35)",
+              padding: "16px 20px",
+              color: "var(--ink-on-tile)",
+              background: "var(--metro-green)",
             }}
           >
             <div>
@@ -107,18 +105,18 @@ export function ProjectDetailDialog({
                   fontSize: "0.72rem",
                   letterSpacing: "0.08em",
                   textTransform: "uppercase",
-                  opacity: 0.9,
+                  opacity: 0.92,
                 }}
               >
-                {project.categoryLabel} // {project.year} // {project.gamerscore}G
+                {project.categoryLabel} · {project.year} · {project.gamerscore}G
               </div>
               <h1
                 id="project-detail-title"
                 style={{
                   margin: "2px 0 0",
-                  fontFamily: "var(--font-display)",
-                  fontSize: "1.4rem",
-                  fontWeight: 800,
+                  fontSize: "1.55rem",
+                  fontWeight: 300,
+                  lineHeight: 1.15,
                 }}
               >
                 {project.title}
@@ -127,8 +125,8 @@ export function ProjectDetailDialog({
             <button
               type="button"
               autoFocus
-              className="btn-360"
-              style={{ color: "var(--ink-primary)", padding: "6px 14px" }}
+              className="metro-btn"
+              style={{ padding: "6px 14px", fontSize: "0.82rem" }}
               onClick={() => {
                 consoleSound.play("back");
                 onClose();
@@ -143,22 +141,20 @@ export function ProjectDetailDialog({
               overflowY: "auto",
               padding: "18px 20px 20px",
               display: "grid",
-              gap: 18,
+              gap: 16,
             }}
           >
             {/* Media Showcase */}
             {activeMedia ? (
-              <div className="well-360" style={{ padding: 12 }}>
+              <div style={{ background: "var(--sheet-panel-alt)", padding: 12, border: "1px solid var(--metro-hairline)" }}>
                 {activeMedia.type === "image" && activeMedia.src ? (
                   <div
                     style={{
                       display: "flex",
                       justifyContent: "center",
-                      background: "#11161c",
-                      borderRadius: 10,
+                      background: "oklch(0.1 0.008 245)",
+                      maxHeight: 370,
                       overflow: "hidden",
-                      border: "1px solid var(--border-strong)",
-                      maxHeight: 380,
                     }}
                   >
                     <img
@@ -166,14 +162,14 @@ export function ProjectDetailDialog({
                       alt={activeMedia.alt}
                       style={{
                         maxWidth: "100%",
-                        maxHeight: 380,
+                        maxHeight: 370,
                         objectFit: "contain",
                         display: "block",
                       }}
                     />
                   </div>
                 ) : activeMedia.artKey ? (
-                  <SvgCoverArt artKey={activeMedia.artKey} title={project.title} />
+                  <SvgCoverArt artKey={activeMedia.artKey} title={project.title} variant="dialog" />
                 ) : null}
 
                 <div
@@ -186,11 +182,11 @@ export function ProjectDetailDialog({
                     marginTop: 10,
                   }}
                 >
-                  <p style={{ margin: 0, fontSize: "0.84rem", color: "var(--ink-secondary)" }}>
+                  <p style={{ margin: 0, fontSize: "0.84rem", color: "var(--ink-on-tile-muted)" }}>
                     {activeMedia.caption}
                   </p>
                   {project.media.length > 1 ? (
-                    <div style={{ display: "flex", gap: 6 }}>
+                    <div style={{ display: "flex", gap: 4 }}>
                       {project.media.map((item, idx) => (
                         <button
                           key={item.caption}
@@ -199,7 +195,7 @@ export function ProjectDetailDialog({
                             consoleSound.play("focus");
                             setMediaIndex(idx);
                           }}
-                          className={`btn-360 ${idx === mediaIndex ? "btn-360-primary" : ""}`}
+                          className={`metro-btn ${idx === mediaIndex ? "metro-btn-green" : ""}`}
                           style={{ padding: "4px 10px", fontSize: "0.74rem" }}
                         >
                           Media {idx + 1}
@@ -213,18 +209,18 @@ export function ProjectDetailDialog({
 
             {/* Live BMO Telemetry Panel */}
             {project.hasLiveBmoStatus ? (
-              <div className="panel-360" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+              <div style={{ background: "var(--sheet-panel)", padding: "12px 14px", display: "grid", gap: 10 }}>
                 <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
                   <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                     <span className={`status-dot status-dot-${bmoStatus?.state ?? "offline"}`} />
-                    <strong style={{ fontFamily: "var(--font-display)", fontSize: "0.95rem" }}>
+                    <strong style={{ fontSize: "0.95rem", fontWeight: 600 }}>
                       Live BMO Signal: {(bmoStatus?.state ?? "offline").toUpperCase()}
                     </strong>
                   </div>
                   {onRefreshBmo ? (
                     <button
                       type="button"
-                      className="btn-360"
+                      className="metro-btn"
                       style={{ padding: "5px 11px", fontSize: "0.75rem" }}
                       onClick={() => {
                         consoleSound.play("focus");
@@ -235,37 +231,45 @@ export function ProjectDetailDialog({
                     </button>
                   ) : null}
                 </div>
-                <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-                  <span className="tag-360">
+                <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+                  <span className="metro-tag">
                     Audio Engine: {bmoStatus?.lavalinkOnline ? "Lavalink Connected" : "Offline"}
                   </span>
-                  <span className="tag-360">Servers: {bmoStatus?.guildCount ?? 0}</span>
-                  <span className="tag-360">Active Streams: {bmoStatus?.activeStreams ?? 0}</span>
-                  {bmoStatus?.uptime ? (
-                    <span className="tag-360">Uptime: {bmoStatus.uptime}</span>
-                  ) : null}
+                  <span className="metro-tag">Servers: {bmoStatus?.guildCount ?? 0}</span>
+                  <span className="metro-tag">Active Streams: {bmoStatus?.activeStreams ?? 0}</span>
+                  {bmoStatus?.uptime ? <span className="metro-tag">Uptime: {bmoStatus.uptime}</span> : null}
                 </div>
               </div>
             ) : null}
 
             {/* Summary & Highlights */}
             <div style={{ display: "grid", gap: 12 }}>
-              <p style={{ margin: 0, lineHeight: 1.6, fontSize: "0.95rem", maxWidth: "68ch" }}>
+              <p style={{ margin: 0, lineHeight: 1.58, fontSize: "0.95rem", maxWidth: "68ch", color: "var(--ink-on-tile)" }}>
                 {project.summary}
               </p>
               <div>
-                <p className="section-label">Key Notes</p>
-                <ul style={{ margin: 0, paddingLeft: 18, display: "grid", gap: 6, lineHeight: 1.5, fontSize: "0.9rem", color: "var(--ink-secondary)" }}>
+                <p className="metro-section-kicker">Key Notes</p>
+                <ul
+                  style={{
+                    margin: 0,
+                    paddingLeft: 18,
+                    display: "grid",
+                    gap: 6,
+                    lineHeight: 1.5,
+                    fontSize: "0.88rem",
+                    color: "var(--ink-on-tile-muted)",
+                  }}
+                >
                   {project.highlights.map((item) => (
                     <li key={item}>{item}</li>
                   ))}
                 </ul>
               </div>
               <div>
-                <p className="section-label">Stack</p>
+                <p className="metro-section-kicker">Stack</p>
                 <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
                   {project.stack.map((tech) => (
-                    <span key={tech} className="tag-360">
+                    <span key={tech} className="metro-tag">
                       {tech}
                     </span>
                   ))}
@@ -274,7 +278,17 @@ export function ProjectDetailDialog({
             </div>
 
             {/* Footer Links */}
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 10, paddingTop: 4 }}>
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                flexWrap: "wrap",
+                gap: 10,
+                paddingTop: 6,
+                borderTop: "1px solid var(--metro-hairline)",
+              }}
+            >
               <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
                 {project.links.map((link) => (
                   <a
@@ -282,24 +296,24 @@ export function ProjectDetailDialog({
                     href={link.href}
                     target="_blank"
                     rel="noreferrer"
-                    className={`btn-360 ${link.primary ? "btn-360-primary" : ""}`}
+                    className={`metro-btn ${link.primary ? "metro-btn-green" : ""}`}
                   >
                     {link.label}
                   </a>
                 ))}
                 {project.links.length === 0 ? (
-                  <span className="tag-360">Private repo / local build</span>
+                  <span className="metro-tag">Private repo / local build</span>
                 ) : null}
               </div>
               <button
                 type="button"
-                className="btn-360"
+                className="metro-btn"
                 onClick={() => {
                   consoleSound.play("back");
                   onClose();
                 }}
               >
-                Back to Projects
+                Back
               </button>
             </div>
           </div>

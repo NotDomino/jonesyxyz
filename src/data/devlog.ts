@@ -12,7 +12,7 @@ export const DEVLOG_ENTRIES: DevlogEntry[] = [
     bullets: [
       "Added bulkhead wheel doors, crushing ceilings, zero-G rooms, lava living room, and abyssal water tank.",
       "Wired up limb loss, regeneration syringes, soul orbs, and the Game Master + live audience audio director.",
-      "Next up: tightening multiplayer networking, checkpoint events, and capturing gameplay clips for this blade.",
+      "Next up: tightening multiplayer networking, checkpoint events, and capturing gameplay clips for this tab.",
     ],
   },
   {
@@ -22,11 +22,11 @@ export const DEVLOG_ENTRIES: DevlogEntry[] = [
     projectLabel: "BMO",
     tag: "Release",
     title: "BMO web deck and live status endpoint online",
-    body: "Shipped the aiohttp web UI for bmo.jonesy.xyz with Discord OAuth2 sign-in, per-server live player controls, YouTube Music search, and a public /api/status feed that this dashboard queries via Cloudflare Pages Functions.",
+    body: "Shipped the aiohttp web UI for bmo.jonesy.xyz with Discord OAuth2 sign-in, per-server live player controls, YouTube Music search, and a public /api/status feed that this dashboard queries via Cloudflare Workers.",
     bullets: [
       "Lavalink v4 audio backend running alongside automated git-triggered deployments with rollback checks.",
       "Global slash commands stay cleanly separated from personal utility commands.",
-      "Presence pill in the top bar and Projects blade now tracks Online, Standby, and Offline states automatically.",
+      "Presence indicators across Home, Projects, and Social now track Online, Standby, and Offline states automatically.",
     ],
   },
   {
@@ -39,20 +39,20 @@ export const DEVLOG_ENTRIES: DevlogEntry[] = [
     body: "Published WikiEdge on GitHub: a completely offline Android AI that queries local encyclopedias like WikiMed on-device, cites every answer, and lets you swipe between History, Chat, and Vault over an interactive ASCII water surface.",
     bullets: [
       "Zero background network traffic; inference and full-text/semantic retrieval stay strictly on your phone.",
-      "Recorded live airplane-mode walkthrough GIFs now viewable inside the Projects blade.",
+      "Recorded live airplane-mode walkthrough GIFs now viewable inside the Lab and Projects tabs.",
     ],
   },
   {
     id: "jonesyxyz-01",
-    date: "2026-12-04",
+    date: "2026-12-06",
     projectSlug: "puregym-omarchy",
     projectLabel: "jonesy.xyz",
-    tag: "Workbench",
-    title: "Launching jonesy.xyz as a 2006 Xbox 360 Blades hub",
-    body: "Rather than another sterile minimal portfolio, jonesy.xyz pays tribute to the iconic 2006 Xbox 360 Blades dashboard. Built as a fast static React app on Cloudflare Pages with synthesized Web Audio UI cues, real Gamepad API support, and a Carbon Dark theme switch.",
+    tag: "Redesign",
+    title: "Rebuilding jonesy.xyz as the 2012 Xbox 360 Metro Dashboard",
+    body: "Swapped the old curved layout for the iconic 2012 Xbox 360 Metro Dashboard: smooth silver-grey studio gradient, lowercase thin panoramic tabs, sharp Xbox green and full-bleed cover tiles, and peeking adjacent tabs.",
     bullets: [
-      "Try plugging in an Xbox controller (LB/RB, D-Pad, A/B) or using Arrow keys + G for the Guide.",
-      "Explore all four blades and settings to unlock all 100G of dashboard achievements.",
+      "Try plugging in an Xbox controller (LB/RB, D-Pad, A/B/X/Y) or using Arrow keys, Q/E, and G for the Guide.",
+      "Explore all five tabs and settings to unlock all 100G of dashboard achievements.",
     ],
   },
 ];

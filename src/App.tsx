@@ -1,117 +1,119 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { BladeId, ProjectCategory, ProjectItem, ThemePreference } from "./types";
-import { BLADES } from "./data/blades";
+import type { PivotId, ProjectCategory, ProjectItem, ThemePreference } from "./types";
+import { PIVOTS } from "./data/pivots";
 import { PROJECTS } from "./data/projects";
 import { AchievementProvider, useAchievements } from "./lib/achievements";
-import { useConsoleInput } from "./lib/gamepad";
+import { findSpatialCandidate, useConsoleInput } from "./lib/gamepad";
+import type { SpatialDirection } from "./lib/gamepad";
 import { consoleSound } from "./lib/sound";
 import { useTheme } from "./lib/theme";
 import { useBmoStatus } from "./lib/useBmoStatus";
-import { XboxOrb } from "./components/CoverArt";
 import { GuideDrawer } from "./components/GuideDrawer";
 import { ProjectDetailDialog } from "./components/ProjectDetailDialog";
-import { ProfileBlade } from "./blades/ProfileBlade";
-import { ProjectsBlade } from "./blades/ProjectsBlade";
-import { LabBlade } from "./blades/LabBlade";
-import { SystemBlade } from "./blades/SystemBlade";
+import { PivotPeekIcon } from "./components/MetroIcons";
+import { HomePivot } from "./pivots/HomePivot";
+import { ProjectsPivot } from "./pivots/ProjectsPivot";
+import { LabPivot } from "./pivots/LabPivot";
+import { SocialPivot } from "./pivots/SocialPivot";
+import { SettingsPivot } from "./pivots/SettingsPivot";
 
-function parseInitialLocation(): { blade: BladeId; projectSlug: string | null } {
+function parseInitialLocation(): { pivot: PivotId; projectSlug: string | null } {
   const hash = window.location.hash.replace(/^#\/?/, "").trim();
-  if (!hash) return { blade: "profile", projectSlug: null };
+  if (!hash) return { pivot: "home", projectSlug: null };
   const [first, second] = hash.split("/");
   if (first === "projects") {
     const match = second ? PROJECTS.find((p) => p.slug === second) : null;
-    return { blade: "projects", projectSlug: match ? match.slug : null };
+    return { pivot: "projects", projectSlug: match ? match.slug : null };
   }
-  if (first === "profile" || first === "lab" || first === "system") {
-    return { blade: first, projectSlug: null };
+  if (first === "home" || first === "lab" || first === "social" || first === "settings") {
+    return { pivot: first, projectSlug: null };
   }
-  return { blade: "profile", projectSlug: null };
-}
-
-function formatClock(date: Date): string {
-  return date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hour12: false });
+  // Backwards-compatible aliases from the old 2006 Blades URLs
+  if (first === "profile") return { pivot: "social", projectSlug: null };
+  if (first === "system") return { pivot: "settings", projectSlug: null };
+  return { pivot: "home", projectSlug: null };
 }
 
 function DashboardApp() {
   const initial = useMemo(() => parseInitialLocation(), []);
-  const [activeBlade, setActiveBlade] = useState<BladeId>(initial.blade);
+  const [activePivot, setActivePivot] = useState<PivotId>(initial.pivot);
   const [direction, setDirection] = useState<"left" | "right">("right");
   const [transitionKey, setTransitionKey] = useState(0);
   const [guideOpen, setGuideOpen] = useState(false);
   const [projectCategory, setProjectCategory] = useState<ProjectCategory>("all");
-  const [selectedProjectSlug, setSelectedProjectSlug] = useState<string>(
-    initial.projectSlug ?? PROJECTS[0].slug,
-  );
   const [openProject, setOpenProject] = useState<ProjectItem | null>(() =>
     initial.projectSlug ? PROJECTS.find((p) => p.slug === initial.projectSlug) ?? null : null,
   );
   const [soundEnabled, setSoundEnabled] = useState(() => consoleSound.isEnabled());
-  const [clock, setClock] = useState(() => formatClock(new Date()));
 
-  const visitedBladesRef = useRef<Set<BladeId>>(new Set([initial.blade]));
+  const stageRef = useRef<HTMLDivElement>(null);
+  const tabRefs = useRef<Partial<Record<PivotId, HTMLButtonElement | null>>>({});
+  const visitedPivotsRef = useRef<Set<PivotId>>(new Set([initial.pivot]));
+
   const { preference: themePreference, resolved: resolvedTheme, setPreference: setThemePref } = useTheme();
   const { status: bmoStatus, loading: bmoLoading, refresh: refreshBmo } = useBmoStatus();
-  const { unlock } = useAchievements();
+  const { gamerscore, unlock } = useAchievements();
 
-  useEffect(() => {
-    const timer = window.setInterval(() => setClock(formatClock(new Date())), 15_000);
-    return () => window.clearInterval(timer);
-  }, []);
-
-  const syncHash = useCallback((blade: BladeId, openSlug: string | null) => {
-    const nextHash = openSlug ? `#projects/${openSlug}` : `#${blade}`;
+  const syncHash = useCallback((pivot: PivotId, openSlug: string | null) => {
+    const nextHash = openSlug ? `#projects/${openSlug}` : `#${pivot}`;
     if (window.location.hash !== nextHash) {
       window.history.replaceState(null, "", nextHash);
     }
   }, []);
 
-  const switchBlade = useCallback(
-    (nextBlade: BladeId) => {
-      if (nextBlade === activeBlade) return;
-      const currentIdx = BLADES.findIndex((b) => b.id === activeBlade);
-      const nextIdx = BLADES.findIndex((b) => b.id === nextBlade);
-      setDirection(nextIdx >= currentIdx ? "right" : "left");
-      setActiveBlade(nextBlade);
+  const switchPivot = useCallback(
+    (nextPivot: PivotId, explicitDir?: "left" | "right") => {
+      if (nextPivot === activePivot) return;
+      const currentIdx = PIVOTS.findIndex((p) => p.id === activePivot);
+      const nextIdx = PIVOTS.findIndex((p) => p.id === nextPivot);
+      setDirection(explicitDir ?? (nextIdx >= currentIdx ? "right" : "left"));
+      setActivePivot(nextPivot);
       setTransitionKey((k) => k + 1);
-      consoleSound.play("blade");
-      syncHash(nextBlade, null);
+      consoleSound.play("pivot");
+      syncHash(nextPivot, null);
 
-      visitedBladesRef.current.add(nextBlade);
-      if (visitedBladesRef.current.size === BLADES.length) {
-        unlock("blade-runner");
+      visitedPivotsRef.current.add(nextPivot);
+      if (visitedPivotsRef.current.size === PIVOTS.length) {
+        unlock("dashboard-tour");
       }
     },
-    [activeBlade, syncHash, unlock],
+    [activePivot, syncHash, unlock],
   );
 
-  const stepBlade = useCallback(
+  // Keep active tab scrolled cleanly into view on narrow screens
+  useEffect(() => {
+    const tabEl = tabRefs.current[activePivot];
+    if (tabEl && typeof tabEl.scrollIntoView === "function") {
+      tabEl.scrollIntoView({ block: "nearest", inline: "nearest" });
+    }
+  }, [activePivot]);
+
+  const stepPivot = useCallback(
     (delta: -1 | 1) => {
-      const idx = BLADES.findIndex((b) => b.id === activeBlade);
-      const nextIdx = (idx + delta + BLADES.length) % BLADES.length;
-      switchBlade(BLADES[nextIdx].id);
+      const idx = PIVOTS.findIndex((p) => p.id === activePivot);
+      const nextIdx = (idx + delta + PIVOTS.length) % PIVOTS.length;
+      switchPivot(PIVOTS[nextIdx].id, delta > 0 ? "right" : "left");
     },
-    [activeBlade, switchBlade],
+    [activePivot, switchPivot],
   );
 
   const handleOpenProject = useCallback(
     (project: ProjectItem) => {
       consoleSound.play("select");
-      setSelectedProjectSlug(project.slug);
       setOpenProject(project);
       unlock("spec-sheet");
       if (project.hasLiveBmoStatus) {
         unlock("live-signal");
       }
-      syncHash("projects", project.slug);
+      syncHash(activePivot, project.slug);
     },
-    [syncHash, unlock],
+    [activePivot, syncHash, unlock],
   );
 
   const handleCloseProject = useCallback(() => {
     setOpenProject(null);
-    syncHash(activeBlade, null);
-  }, [activeBlade, syncHash]);
+    syncHash(activePivot, null);
+  }, [activePivot, syncHash]);
 
   const handleToggleGuide = useCallback(() => {
     setGuideOpen((prev) => {
@@ -121,6 +123,11 @@ function DashboardApp() {
       return next;
     });
   }, [unlock]);
+
+  const handleInspectBmo = useCallback(() => {
+    const bmo = PROJECTS.find((p) => p.slug === "bmo");
+    if (bmo) handleOpenProject(bmo);
+  }, [handleOpenProject]);
 
   const handleChangeTheme = useCallback(
     (pref: ThemePreference) => {
@@ -145,220 +152,200 @@ function DashboardApp() {
     void refreshBmo();
   }, [refreshBmo, unlock]);
 
-  const filteredProjects = useMemo(
-    () =>
-      projectCategory === "all"
-        ? PROJECTS
-        : PROJECTS.filter((p) => p.category === projectCategory),
-    [projectCategory],
-  );
+  const handleSpatialMove = useCallback((dir: SpatialDirection): boolean => {
+    const container = stageRef.current?.querySelector<HTMLElement>('[data-spatial-grid="true"]');
+    if (!container) return false;
 
-  const moveProjectSelection = useCallback(
-    (delta: -1 | 1) => {
-      if (activeBlade !== "projects" || filteredProjects.length === 0) return;
-      const idx = filteredProjects.findIndex((p) => p.slug === selectedProjectSlug);
-      const nextIdx =
-        idx < 0 ? 0 : (idx + delta + filteredProjects.length) % filteredProjects.length;
+    const active = document.activeElement as HTMLElement | null;
+    const insideGrid = Boolean(active && container.contains(active) && active.dataset.metroTile === "true");
+
+    if (!insideGrid) {
+      if (dir === "down" || dir === "up") {
+        const first = container.querySelector<HTMLElement>('[data-metro-tile="true"]');
+        if (first) {
+          consoleSound.play("focus");
+          first.focus();
+          first.scrollIntoView({ block: "nearest", inline: "nearest" });
+          return true;
+        }
+      }
+      return false;
+    }
+
+    const next = findSpatialCandidate(container, active!, dir);
+    if (next) {
       consoleSound.play("focus");
-      setSelectedProjectSlug(filteredProjects[nextIdx].slug);
-    },
-    [activeBlade, filteredProjects, selectedProjectSlug],
-  );
+      next.focus();
+      next.scrollIntoView({ block: "nearest", inline: "nearest" });
+      return true;
+    }
 
-  const confirmSelectedProject = useCallback(() => {
-    if (activeBlade !== "projects") return;
-    const match =
-      filteredProjects.find((p) => p.slug === selectedProjectSlug) ?? filteredProjects[0];
-    if (match) handleOpenProject(match);
-  }, [activeBlade, filteredProjects, handleOpenProject, selectedProjectSlug]);
+    return false;
+  }, []);
+
+  const handleConfirm = useCallback(() => {
+    const container = stageRef.current;
+    const active = document.activeElement as HTMLElement | null;
+    if (active && container?.contains(active) && active.dataset.metroTile === "true") {
+      active.click();
+      return;
+    }
+    if (activePivot === "home" || activePivot === "projects") {
+      handleOpenProject(PROJECTS[0]);
+    }
+  }, [activePivot, handleOpenProject]);
 
   const { gamepadName, lastButton } = useConsoleInput({
-    onPrevBlade: () => stepBlade(-1),
-    onNextBlade: () => stepBlade(1),
-    onMoveUp: () => moveProjectSelection(-1),
-    onMoveDown: () => moveProjectSelection(1),
-    onConfirm: confirmSelectedProject,
+    onPrevPivot: () => stepPivot(-1),
+    onNextPivot: () => stepPivot(1),
+    onSpatialMove: handleSpatialMove,
+    onConfirm: handleConfirm,
     onBack: () => {
       if (guideOpen) setGuideOpen(false);
       else if (openProject) handleCloseProject();
     },
     onToggleGuide: handleToggleGuide,
+    onInspectBmo: handleInspectBmo,
     onControllerInput: () => unlock("player-one"),
     disabled: guideOpen || Boolean(openProject),
   });
 
-  const activeIndex = BLADES.findIndex((b) => b.id === activeBlade);
-  const activeMeta = BLADES[activeIndex];
-  const leftSpines = BLADES.slice(0, activeIndex);
-  const rightSpines = BLADES.slice(activeIndex + 1);
+  const activeIndex = PIVOTS.findIndex((p) => p.id === activePivot);
+  const prevMeta = PIVOTS[(activeIndex - 1 + PIVOTS.length) % PIVOTS.length];
+  const nextMeta = PIVOTS[(activeIndex + 1) % PIVOTS.length];
   const bmoState = bmoStatus?.state ?? "offline";
 
   return (
-    <div className="console-viewport">
-      {/* Top Bar */}
-      <header className="console-topbar">
-        <button
-          type="button"
-          className="orb-trigger"
-          onClick={handleToggleGuide}
-          aria-expanded={guideOpen}
-          aria-label="Open Console Guide (shortcut G)"
-          data-testid="guide-orb-button"
-        >
-          <XboxOrb size={38} className="orb-sphere" />
-          <span className="topbar-brand">
-            <span className="topbar-gamertag">NotDomino</span>
-            <span className="topbar-domain">jonesy.xyz // 2006 blades</span>
-          </span>
-        </button>
+    <div className="metro-viewport">
+      {/* Top Panoramic Pivot Header + Compact Gamercard Corner */}
+      <header className="metro-header">
+        <div className="metro-header-spacer" aria-hidden="true" />
 
-        <div className="topbar-telemetry">
+        <nav className="metro-pivot-bar" role="tablist" aria-label="Xbox 360 Metro dashboard sections">
+          {PIVOTS.map((pivot) => {
+            const selected = pivot.id === activePivot;
+            return (
+              <button
+                key={pivot.id}
+                ref={(el) => {
+                  tabRefs.current[pivot.id] = el;
+                }}
+                id={`pivot-tab-${pivot.id}`}
+                type="button"
+                role="tab"
+                aria-selected={selected}
+                className="metro-pivot-tab"
+                data-testid={`pivot-tab-${pivot.id}`}
+                onClick={() => switchPivot(pivot.id)}
+              >
+                {pivot.label}
+              </button>
+            );
+          })}
+        </nav>
+
+        <div className="metro-gamercard-corner">
           <button
             type="button"
-            className="telemetry-chip telemetry-chip-btn"
-            onClick={() => {
-              const bmo = PROJECTS.find((p) => p.slug === "bmo");
-              if (bmo) handleOpenProject(bmo);
-            }}
-            title="Inspect BMO live signal"
-            data-testid="topbar-bmo-chip"
+            className="metro-profile-trigger"
+            onClick={handleToggleGuide}
+            aria-expanded={guideOpen}
+            aria-label="Open Xbox Guide (shortcut G or Y)"
+            data-testid="guide-orb-button"
           >
-            <span className={`status-dot status-dot-${bmoState}`} />
-            <span>BMO: {bmoLoading ? "..." : bmoState}</span>
-          </button>
-
-          {gamepadName ? (
-            <span className="telemetry-chip telemetry-hide-mobile" title={gamepadName}>
-              PAD: P1
+            <span className="metro-profile-meta">
+              <span className="metro-profile-name">NotDomino</span>
+              <span className="metro-profile-sub" data-testid="topbar-bmo-chip">
+                <span className={`status-dot status-dot-${bmoState}`} />
+                <span>
+                  BMO: {bmoLoading ? "..." : bmoState} · {gamerscore}G
+                </span>
+              </span>
             </span>
-          ) : null}
-
-          <button
-            type="button"
-            className="telemetry-chip telemetry-chip-btn telemetry-hide-mobile"
-            onClick={handleToggleSound}
-            aria-label={soundEnabled ? "Mute UI sounds" : "Enable UI sounds"}
-          >
-            SFX: {soundEnabled ? "ON" : "OFF"}
+            <span className="metro-avatar-square" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <rect x="6" y="3" width="12" height="18" rx="1.5" stroke="#ffffff" strokeWidth="1.8" />
+                <line x1="8" y1="12" x2="16" y2="12" stroke="#ffffff" strokeWidth="1.5" />
+                <circle cx="12" cy="7.5" r="1.4" fill="#ffffff" />
+                <circle cx="10" cy="15.5" r="1.2" fill="#ffffff" />
+                <circle cx="14" cy="17.5" r="1.2" fill="#ffffff" />
+              </svg>
+            </span>
           </button>
-
-          <span className="telemetry-chip telemetry-hide-mobile" aria-label="Local time">
-            {clock}
-          </span>
         </div>
       </header>
 
-      {/* Mobile Blade Tabs */}
-      <nav className="mobile-blade-tabs" role="tablist" aria-label="Dashboard blades">
-        {BLADES.map((blade) => {
-          const selected = blade.id === activeBlade;
-          return (
-            <button
-              key={blade.id}
-              type="button"
-              role="tab"
-              aria-selected={selected}
-              className="mobile-blade-tab"
-              style={
-                {
-                  "--tab-accent": blade.colorVar,
-                  "--tab-accent-strong": blade.colorStrongVar,
-                } as React.CSSProperties
-              }
-              onClick={() => switchBlade(blade.id)}
-            >
-              {blade.shortLabel}
-            </button>
-          );
-        })}
-      </nav>
-
-      {/* Center Curved Blades Chassis */}
-      <main className="blades-chassis" aria-label="Xbox 360 Blades Dashboard">
-        {/* Left Stacked Curved Spines */}
-        {leftSpines.length > 0 ? (
-          <div className="spine-stack spine-stack-left" aria-label="Previous blades">
-            {leftSpines.map((blade, i) => (
-              <button
-                key={blade.id}
-                type="button"
-                className="blade-spine blade-spine-left"
-                style={{ "--blade-accent": blade.colorVar } as React.CSSProperties}
-                onClick={() => switchBlade(blade.id)}
-                aria-label={`Switch to ${blade.label} blade`}
-                data-testid={`blade-spine-${blade.id}`}
-              >
-                <span className="spine-cap" aria-hidden="true" />
-                <span className="spine-label">{blade.label}</span>
-                <span className="spine-index">0{i + 1}</span>
-              </button>
-            ))}
-          </div>
-        ) : null}
-
-        {/* Active Center Blade */}
-        <section
-          className="active-blade"
-          role="tabpanel"
-          aria-labelledby="active-blade-heading"
-          data-active-blade={activeBlade}
-          data-testid="active-blade"
-          style={
-            {
-              "--active-accent": activeMeta.colorVar,
-              "--active-accent-strong": activeMeta.colorStrongVar,
-              "--active-accent-soft": activeMeta.colorSoftVar,
-            } as React.CSSProperties
-          }
+      {/* Main Centered Tile Stage + Peeking Adjacent Pivots */}
+      <main className="metro-stage-band" aria-label="Xbox 360 Metro Dashboard">
+        {/* Left Peeking Neighbor Strip */}
+        <button
+          type="button"
+          className="metro-peek metro-peek-left"
+          onClick={() => switchPivot(prevMeta.id, "left")}
+          aria-label={`Switch to ${prevMeta.label} tab`}
+          data-testid={`peek-prev-${prevMeta.id}`}
         >
-          <div className="blade-header">
-            <div className="blade-header-title-wrap">
-              <h1 id="active-blade-heading" className="blade-header-title">
-                {activeMeta.label}
-              </h1>
-              <span className="blade-header-subtitle">{activeMeta.subtitle}</span>
-            </div>
-            <span className="blade-header-pill">
-              BLADE 0{activeIndex + 1} / 0{BLADES.length}
-            </span>
-          </div>
-
-          <div
-            key={transitionKey}
-            className={`blade-stage ${
-              direction === "right" ? "blade-stage-anim-right" : "blade-stage-anim-left"
+          <span
+            className={`metro-peek-tile ${
+              prevMeta.peekTone === "green" ? "metro-peek-tile-green" : "metro-peek-tile-slate"
             }`}
           >
-            {activeBlade === "profile" ? (
-              <ProfileBlade
+            <span className="metro-peek-icon">
+              <PivotPeekIcon kind={prevMeta.peekIcon} size={42} />
+            </span>
+            <span className="metro-peek-label">{prevMeta.peekTopLabel}</span>
+          </span>
+          <span className="metro-peek-tile metro-peek-tile-slate">
+            <span className="metro-peek-label">{prevMeta.peekBottomLabel}</span>
+          </span>
+        </button>
+
+        {/* Active Center Tile Canvas */}
+        <section
+          ref={stageRef}
+          className="metro-canvas"
+          role="tabpanel"
+          aria-labelledby={`pivot-tab-${activePivot}`}
+          data-active-pivot={activePivot}
+          data-testid="active-pivot"
+        >
+          <div
+            key={transitionKey}
+            className={`metro-stage-scroll ${
+              direction === "right" ? "metro-anim-right" : "metro-anim-left"
+            }`}
+          >
+            {activePivot === "home" ? (
+              <HomePivot
                 bmoStatus={bmoStatus}
                 bmoLoading={bmoLoading}
-                onJumpBlade={switchBlade}
+                onJumpPivot={(p) => switchPivot(p)}
                 onOpenProject={handleOpenProject}
-                onOpenGuide={handleToggleGuide}
+              />
+            ) : null}
+
+            {activePivot === "projects" ? (
+              <ProjectsPivot
+                category={projectCategory}
+                bmoStatus={bmoStatus}
+                onChangeCategory={setProjectCategory}
+                onOpenProject={handleOpenProject}
+              />
+            ) : null}
+
+            {activePivot === "lab" ? <LabPivot onOpenProject={handleOpenProject} /> : null}
+
+            {activePivot === "social" ? (
+              <SocialPivot
+                bmoStatus={bmoStatus}
+                bmoLoading={bmoLoading}
+                onOpenProject={handleOpenProject}
                 onRefreshBmo={handleRefreshBmo}
               />
             ) : null}
 
-            {activeBlade === "projects" ? (
-              <ProjectsBlade
-                category={projectCategory}
-                selectedSlug={selectedProjectSlug}
-                bmoStatus={bmoStatus}
-                onChangeCategory={(cat) => {
-                  setProjectCategory(cat);
-                  const nextList = cat === "all" ? PROJECTS : PROJECTS.filter((p) => p.category === cat);
-                  if (nextList.length > 0) setSelectedProjectSlug(nextList[0].slug);
-                }}
-                onSelectSlug={setSelectedProjectSlug}
-                onOpenProject={handleOpenProject}
-              />
-            ) : null}
-
-            {activeBlade === "lab" ? <LabBlade onOpenProject={handleOpenProject} /> : null}
-
-            {activeBlade === "system" ? (
-              <SystemBlade
+            {activePivot === "settings" ? (
+              <SettingsPivot
                 themePreference={themePreference}
                 resolvedTheme={resolvedTheme}
                 soundEnabled={soundEnabled}
@@ -373,86 +360,78 @@ function DashboardApp() {
           </div>
         </section>
 
-        {/* Right Stacked Curved Spines */}
-        {rightSpines.length > 0 ? (
-          <div className="spine-stack spine-stack-right" aria-label="Next blades">
-            {rightSpines.map((blade, idx) => (
-              <button
-                key={blade.id}
-                type="button"
-                className="blade-spine blade-spine-right"
-                style={{ "--blade-accent": blade.colorVar } as React.CSSProperties}
-                onClick={() => switchBlade(blade.id)}
-                aria-label={`Switch to ${blade.label} blade`}
-                data-testid={`blade-spine-${blade.id}`}
-              >
-                <span className="spine-cap" aria-hidden="true" />
-                <span className="spine-label">{blade.label}</span>
-                <span className="spine-index">0{activeIndex + idx + 2}</span>
-              </button>
-            ))}
-          </div>
-        ) : null}
+        {/* Right Peeking Neighbor Strip */}
+        <button
+          type="button"
+          className="metro-peek metro-peek-right"
+          onClick={() => switchPivot(nextMeta.id, "right")}
+          aria-label={`Switch to ${nextMeta.label} tab`}
+          data-testid={`peek-next-${nextMeta.id}`}
+        >
+          <span
+            className={`metro-peek-tile ${
+              nextMeta.peekTone === "green" ? "metro-peek-tile-green" : "metro-peek-tile-slate"
+            }`}
+          >
+            <span className="metro-peek-icon">
+              <PivotPeekIcon kind={nextMeta.peekIcon} size={42} />
+            </span>
+            <span className="metro-peek-label">{nextMeta.peekTopLabel}</span>
+          </span>
+          <span className="metro-peek-tile metro-peek-tile-slate">
+            <span className="metro-peek-label">{nextMeta.peekBottomLabel}</span>
+          </span>
+        </button>
       </main>
 
-      {/* Bottom Interactive Console Prompt Bar */}
-      <footer className="console-footer">
-        <div className="prompt-group">
-          <button
-            type="button"
-            className="console-prompt"
-            onClick={() => stepBlade(-1)}
-          >
-            <span className="btn-cap btn-cap-bumper">LB</span>
-            <span>Prev Blade</span>
+      {/* Bottom Floating Xbox Controller Legend (matching reference screenshot) */}
+      <footer className="metro-footer">
+        <div className="metro-prompt-group">
+          <button type="button" className="metro-prompt" onClick={handleConfirm}>
+            <span className="btn-cap btn-cap-a">A</span>
+            <span>Select</span>
           </button>
-          <button
-            type="button"
-            className="console-prompt"
-            onClick={() => stepBlade(1)}
-          >
-            <span className="btn-cap btn-cap-bumper">RB</span>
-            <span>Next Blade</span>
+
+          <button type="button" className="metro-prompt" onClick={handleInspectBmo}>
+            <span className="btn-cap btn-cap-x">X</span>
+            <span>BMO Status</span>
           </button>
-          {activeBlade === "projects" ? (
-            <button
-              type="button"
-              className="console-prompt"
-              onClick={confirmSelectedProject}
-            >
-              <span className="btn-cap btn-cap-a">A</span>
-              <span>Inspect Build</span>
-            </button>
-          ) : null}
-          <button
-            type="button"
-            className="console-prompt"
-            onClick={handleToggleGuide}
-          >
-            <span className="btn-cap btn-cap-guide">G</span>
+
+          <button type="button" className="metro-prompt" onClick={handleToggleGuide}>
+            <span className="btn-cap btn-cap-y">Y</span>
             <span>Guide</span>
           </button>
         </div>
 
-        <div
-          style={{
-            fontFamily: "var(--font-mono)",
-            fontSize: "0.74rem",
-            color: "var(--ink-muted)",
-          }}
-        >
-          jonesy.xyz // Cloudflare Pages
+        <div className="metro-prompt-group metro-hide-mobile">
+          <button type="button" className="metro-prompt" onClick={() => stepPivot(-1)}>
+            <span className="btn-cap btn-cap-bumper">LB</span>
+            <span>{prevMeta.label}</span>
+          </button>
+          <button type="button" className="metro-prompt" onClick={() => stepPivot(1)}>
+            <span className="btn-cap btn-cap-bumper">RB</span>
+            <span>{nextMeta.label}</span>
+          </button>
+          <button
+            type="button"
+            className="metro-prompt"
+            onClick={handleToggleSound}
+            aria-label={soundEnabled ? "Mute UI sounds" : "Enable UI sounds"}
+            style={{ fontFamily: "var(--font-mono)", fontSize: "0.74rem", opacity: 0.85 }}
+          >
+            SFX: {soundEnabled ? "ON" : "OFF"}
+          </button>
         </div>
       </footer>
 
       <GuideDrawer
         open={guideOpen}
-        activeBlade={activeBlade}
+        activePivot={activePivot}
         themePreference={themePreference}
         soundEnabled={soundEnabled}
         bmoStatus={bmoStatus}
         onClose={() => setGuideOpen(false)}
-        onSelectBlade={switchBlade}
+        onSelectPivot={(p) => switchPivot(p)}
         onChangeTheme={handleChangeTheme}
         onToggleSound={handleToggleSound}
       />

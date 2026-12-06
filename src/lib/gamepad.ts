@@ -1,15 +1,92 @@
 import { useEffect, useRef, useState } from "react";
 
+export type SpatialDirection = "left" | "right" | "up" | "down";
+
 interface ConsoleInputHandlers {
-  onPrevBlade: () => void;
-  onNextBlade: () => void;
-  onMoveUp?: () => void;
-  onMoveDown?: () => void;
+  onPrevPivot: () => void;
+  onNextPivot: () => void;
+  onSpatialMove?: (direction: SpatialDirection) => boolean;
   onConfirm?: () => void;
   onBack?: () => void;
   onToggleGuide: () => void;
+  onInspectBmo?: () => void;
   onControllerInput?: () => void;
   disabled?: boolean;
+}
+
+export function findSpatialCandidate(
+  container: HTMLElement,
+  current: HTMLElement,
+  direction: SpatialDirection,
+): HTMLElement | null {
+  const candidates = Array.from(
+    container.querySelectorAll<HTMLElement>('[data-metro-tile="true"]'),
+  ).filter((el) => {
+    if (el === current) return false;
+    if (typeof el.checkVisibility === "function") {
+      return el.checkVisibility();
+    }
+    const r = el.getBoundingClientRect();
+    return r.width > 0 && r.height > 0;
+  });
+
+  const cur = current.getBoundingClientRect();
+  const curCx = (cur.left + cur.right) / 2;
+  const curCy = (cur.top + cur.bottom) / 2;
+  const tolerance = 6;
+
+  const aligned: { el: HTMLElement; gap: number; perp: number }[] = [];
+  const fallback: { el: HTMLElement; score: number }[] = [];
+
+  for (const el of candidates) {
+    const r = el.getBoundingClientRect();
+    const cx = (r.left + r.right) / 2;
+    const cy = (r.top + r.bottom) / 2;
+
+    let gap = -1;
+    let overlapsPerp = false;
+    let perpOffset = 0;
+
+    if (direction === "right") {
+      if (r.left < cur.right - tolerance) continue;
+      gap = Math.max(0, r.left - cur.right);
+      overlapsPerp = r.bottom > cur.top + tolerance && r.top < cur.bottom - tolerance;
+      perpOffset = Math.abs(cy - curCy);
+    } else if (direction === "left") {
+      if (r.right > cur.left + tolerance) continue;
+      gap = Math.max(0, cur.left - r.right);
+      overlapsPerp = r.bottom > cur.top + tolerance && r.top < cur.bottom - tolerance;
+      perpOffset = Math.abs(cy - curCy);
+    } else if (direction === "down") {
+      if (r.top < cur.bottom - tolerance) continue;
+      gap = Math.max(0, r.top - cur.bottom);
+      overlapsPerp = r.right > cur.left + tolerance && r.left < cur.right - tolerance;
+      perpOffset = Math.abs(cx - curCx);
+    } else {
+      if (r.bottom > cur.top + tolerance) continue;
+      gap = Math.max(0, cur.top - r.bottom);
+      overlapsPerp = r.right > cur.left + tolerance && r.left < cur.right - tolerance;
+      perpOffset = Math.abs(cx - curCx);
+    }
+
+    if (overlapsPerp) {
+      aligned.push({ el, gap, perp: perpOffset });
+    } else {
+      fallback.push({ el, score: gap + 2.5 * perpOffset });
+    }
+  }
+
+  if (aligned.length > 0) {
+    aligned.sort((a, b) => a.gap - b.gap || a.perp - b.perp);
+    return aligned[0].el;
+  }
+
+  if (fallback.length > 0) {
+    fallback.sort((a, b) => a.score - b.score);
+    return fallback[0].el;
+  }
+
+  return null;
 }
 
 export function useConsoleInput(handlers: ConsoleInputHandlers) {
@@ -21,20 +98,21 @@ export function useConsoleInput(handlers: ConsoleInputHandlers) {
   // Keyboard shortcuts
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      const target = event.target as HTMLElement | null;
+      if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
+
+      const composed = event.composedPath()[0] as HTMLElement | undefined;
+      const target = composed ?? (event.target as HTMLElement | null);
       if (
         target &&
-        (target.tagName === "INPUT" ||
-          target.tagName === "TEXTAREA" ||
-          target.tagName === "SELECT" ||
-          target.isContentEditable)
+        typeof target.matches === "function" &&
+        target.matches('input, textarea, select, [contenteditable="true"], :read-write')
       ) {
         return;
       }
 
       const h = handlersRef.current;
 
-      if (event.key === "g" || event.key === "G") {
+      if (event.key === "g" || event.key === "G" || event.key === "y" || event.key === "Y") {
         event.preventDefault();
         h.onControllerInput?.();
         h.onToggleGuide();
@@ -43,22 +121,51 @@ export function useConsoleInput(handlers: ConsoleInputHandlers) {
 
       if (h.disabled && document.querySelector("dialog[open]")) return;
 
-      if (event.key === "ArrowLeft" || event.key === "q" || event.key === "Q") {
+      if (event.key === "x" || event.key === "X") {
+        if (h.onInspectBmo) {
+          event.preventDefault();
+          h.onControllerInput?.();
+          h.onInspectBmo();
+        }
+        return;
+      }
+
+      if (event.key === "q" || event.key === "Q") {
         event.preventDefault();
         h.onControllerInput?.();
-        h.onPrevBlade();
-      } else if (event.key === "ArrowRight" || event.key === "e" || event.key === "E") {
+        h.onPrevPivot();
+        return;
+      }
+
+      if (event.key === "e" || event.key === "E") {
         event.preventDefault();
         h.onControllerInput?.();
-        h.onNextBlade();
-      } else if (event.key === "ArrowUp" && h.onMoveUp) {
+        h.onNextPivot();
+        return;
+      }
+
+      if (event.key === "ArrowLeft") {
         event.preventDefault();
         h.onControllerInput?.();
-        h.onMoveUp();
-      } else if (event.key === "ArrowDown" && h.onMoveDown) {
+        if (!h.onSpatialMove?.("left")) {
+          h.onPrevPivot();
+        }
+      } else if (event.key === "ArrowRight") {
         event.preventDefault();
         h.onControllerInput?.();
-        h.onMoveDown();
+        if (!h.onSpatialMove?.("right")) {
+          h.onNextPivot();
+        }
+      } else if (event.key === "ArrowUp") {
+        if (h.onSpatialMove?.("up")) {
+          event.preventDefault();
+          h.onControllerInput?.();
+        }
+      } else if (event.key === "ArrowDown") {
+        if (h.onSpatialMove?.("down")) {
+          event.preventDefault();
+          h.onControllerInput?.();
+        }
       }
     };
 
@@ -89,27 +196,35 @@ export function useConsoleInput(handlers: ConsoleInputHandlers) {
       const pressed = pad.buttons.map((b) => b.pressed);
       const justPressed = (index: number) => Boolean(pressed[index] && !prevButtons[index]);
 
-      if (justPressed(16) || justPressed(9)) {
-        setLastButton("Guide / Start");
+      if (justPressed(16) || justPressed(9) || justPressed(3)) {
+        setLastButton(justPressed(3) ? "Y (Guide)" : "Guide / Start");
         h.onControllerInput?.();
         h.onToggleGuide();
       } else if (!h.disabled) {
-        if (justPressed(4) || justPressed(14)) {
-          setLastButton(justPressed(4) ? "LB" : "D-Pad Left");
+        if (justPressed(4)) {
+          setLastButton("LB");
           h.onControllerInput?.();
-          h.onPrevBlade();
-        } else if (justPressed(5) || justPressed(15)) {
-          setLastButton(justPressed(5) ? "RB" : "D-Pad Right");
+          h.onPrevPivot();
+        } else if (justPressed(5)) {
+          setLastButton("RB");
           h.onControllerInput?.();
-          h.onNextBlade();
+          h.onNextPivot();
+        } else if (justPressed(14)) {
+          setLastButton("D-Pad Left");
+          h.onControllerInput?.();
+          if (!h.onSpatialMove?.("left")) h.onPrevPivot();
+        } else if (justPressed(15)) {
+          setLastButton("D-Pad Right");
+          h.onControllerInput?.();
+          if (!h.onSpatialMove?.("right")) h.onNextPivot();
         } else if (justPressed(12)) {
           setLastButton("D-Pad Up");
           h.onControllerInput?.();
-          h.onMoveUp?.();
+          h.onSpatialMove?.("up");
         } else if (justPressed(13)) {
           setLastButton("D-Pad Down");
           h.onControllerInput?.();
-          h.onMoveDown?.();
+          h.onSpatialMove?.("down");
         } else if (justPressed(0)) {
           setLastButton("A");
           h.onControllerInput?.();
@@ -118,6 +233,10 @@ export function useConsoleInput(handlers: ConsoleInputHandlers) {
           setLastButton("B");
           h.onControllerInput?.();
           h.onBack?.();
+        } else if (justPressed(2)) {
+          setLastButton("X (BMO)");
+          h.onControllerInput?.();
+          h.onInspectBmo?.();
         }
 
         const now = performance.now();
@@ -128,22 +247,22 @@ export function useConsoleInput(handlers: ConsoleInputHandlers) {
             lastStickTime = now;
             setLastButton("Stick Left");
             h.onControllerInput?.();
-            h.onPrevBlade();
+            if (!h.onSpatialMove?.("left")) h.onPrevPivot();
           } else if (axisX > 0.7) {
             lastStickTime = now;
             setLastButton("Stick Right");
             h.onControllerInput?.();
-            h.onNextBlade();
-          } else if (axisY < -0.7 && h.onMoveUp) {
+            if (!h.onSpatialMove?.("right")) h.onNextPivot();
+          } else if (axisY < -0.7) {
             lastStickTime = now;
             setLastButton("Stick Up");
             h.onControllerInput?.();
-            h.onMoveUp();
-          } else if (axisY > 0.7 && h.onMoveDown) {
+            h.onSpatialMove?.("up");
+          } else if (axisY > 0.7) {
             lastStickTime = now;
             setLastButton("Stick Down");
             h.onControllerInput?.();
-            h.onMoveDown();
+            h.onSpatialMove?.("down");
           }
         }
       } else if (justPressed(1)) {

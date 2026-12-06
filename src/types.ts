@@ -1,4 +1,4 @@
-export type BladeId = "profile" | "projects" | "lab" | "system";
+export type PivotId = "home" | "projects" | "lab" | "social" | "settings";
 
 export type ThemePreference = "silver" | "carbon" | "system";
 
@@ -64,15 +64,15 @@ export interface AchievementDef {
   title: string;
   description: string;
   gamerscore: number;
-  icon: "blades" | "spec" | "theme" | "guide" | "signal" | "pad";
+  icon: "pivots" | "spec" | "theme" | "guide" | "signal" | "pad";
 }
 
-export interface BladeMeta {
-  id: BladeId;
+export interface PivotMeta {
+  id: PivotId;
   label: string;
-  shortLabel: string;
   subtitle: string;
-  colorVar: string;
-  colorStrongVar: string;
-  colorSoftVar: string;
+  peekTopLabel: string;
+  peekBottomLabel: string;
+  peekIcon: "home" | "projects" | "lab" | "social" | "settings";
+  peekTone: "green" | "slate";
 }

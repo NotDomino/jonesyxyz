@@ -5,11 +5,11 @@ import { consoleSound } from "./sound";
 
 export const ACHIEVEMENTS: AchievementDef[] = [
   {
-    id: "blade-runner",
-    title: "Blade Runner",
-    description: "Visited all four dashboard blades.",
+    id: "dashboard-tour",
+    title: "Dashboard Tour",
+    description: "Visited all five Metro dashboard tabs.",
     gamerscore: 20,
-    icon: "blades",
+    icon: "pivots",
   },
   {
     id: "spec-sheet",
@@ -20,15 +20,15 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   },
   {
     id: "night-shift",
-    title: "Carbon Elite",
-    description: "Switched the dashboard to Carbon Dark.",
+    title: "Dark Charcoal",
+    description: "Switched the dashboard to Dark Charcoal.",
     gamerscore: 15,
     icon: "theme",
   },
   {
     id: "guide-master",
-    title: "Orb Press",
-    description: "Opened the slide-over Console Guide.",
+    title: "Xbox Guide",
+    description: "Opened the console Guide overlay.",
     gamerscore: 15,
     icon: "guide",
   },
@@ -50,7 +50,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
 
 export const MAX_GAMERSCORE = ACHIEVEMENTS.reduce((sum, a) => sum + a.gamerscore, 0);
 
-const STORAGE_KEY = "jonesy-achievements-v1";
+const STORAGE_KEY = "jonesy-achievements-v2";
 
 interface AchievementContextValue {
   unlockedIds: string[];
@@ -161,17 +161,16 @@ export function AchievementProvider({ children }: { children: ReactNode }) {
             <div>
               <div
                 style={{
-                  fontFamily: "var(--font-display)",
                   fontSize: "0.72rem",
-                  letterSpacing: "0.09em",
+                  letterSpacing: "0.08em",
                   textTransform: "uppercase",
-                  color: "var(--xbox-lime-bright)",
+                  color: "oklch(0.76 0.22 134)",
                   fontWeight: 700,
                 }}
               >
                 Achievement Unlocked
               </div>
-              <div style={{ fontWeight: 700, fontSize: "0.92rem" }}>
+              <div style={{ fontWeight: 600, fontSize: "0.92rem" }}>
                 {activeToast.title} ({activeToast.gamerscore}G)
               </div>
             </div>

@@ -87,18 +87,8 @@ export function ProjectDetailDialog({
     >
       {project ? (
         <>
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              gap: 12,
-              padding: "16px 20px",
-              color: "var(--ink-on-tile)",
-              background: "var(--metro-green)",
-            }}
-          >
-            <div>
+          <div className="metro-dialog-header">
+            <div style={{ minWidth: 0 }}>
               <div
                 style={{
                   fontFamily: "var(--font-mono)",
@@ -114,7 +104,7 @@ export function ProjectDetailDialog({
                 id="project-detail-title"
                 style={{
                   margin: "2px 0 0",
-                  fontSize: "1.55rem",
+                  fontSize: "clamp(1.25rem, 4vw, 1.55rem)",
                   fontWeight: 300,
                   lineHeight: 1.15,
                 }}
@@ -126,24 +116,18 @@ export function ProjectDetailDialog({
               type="button"
               autoFocus
               className="metro-btn"
-              style={{ padding: "6px 14px", fontSize: "0.82rem" }}
+              style={{ flexShrink: 0 }}
               onClick={() => {
                 consoleSound.play("back");
                 onClose();
               }}
             >
-              [B] Close
+              <span className="metro-hide-mobile">[B] </span>
+              <span>Close</span>
             </button>
           </div>
 
-          <div
-            style={{
-              overflowY: "auto",
-              padding: "18px 20px 20px",
-              display: "grid",
-              gap: 16,
-            }}
-          >
+          <div className="metro-dialog-body">
             {/* Media Showcase */}
             {activeMedia ? (
               <div style={{ background: "var(--sheet-panel-alt)", padding: 12, border: "1px solid var(--metro-hairline)" }}>
@@ -186,7 +170,7 @@ export function ProjectDetailDialog({
                     {activeMedia.caption}
                   </p>
                   {project.media.length > 1 ? (
-                    <div style={{ display: "flex", gap: 4 }}>
+                    <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
                       {project.media.map((item, idx) => (
                         <button
                           key={item.caption}
@@ -196,7 +180,7 @@ export function ProjectDetailDialog({
                             setMediaIndex(idx);
                           }}
                           className={`metro-btn ${idx === mediaIndex ? "metro-btn-green" : ""}`}
-                          style={{ padding: "4px 10px", fontSize: "0.74rem" }}
+                          style={{ padding: "6px 11px", fontSize: "0.78rem" }}
                         >
                           Media {idx + 1}
                         </button>

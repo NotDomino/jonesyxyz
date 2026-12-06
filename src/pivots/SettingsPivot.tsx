@@ -29,16 +29,13 @@ export function SettingsPivot({
   return (
     <div className="metro-grid-settings" data-spatial-grid="true">
       {/* Tile 1: Dashboard Theme */}
-      <section
-        className="metro-tile metro-tile-slate metro-tile-static"
-        style={{ padding: "18px 18px", justifyContent: "space-between", gap: 16, minHeight: 270 }}
-      >
+      <section className="metro-tile metro-tile-slate metro-tile-static metro-settings-card">
         <div>
           <p className="metro-section-kicker">Display & Theme</p>
           <h2 style={{ margin: 0, fontSize: "1.3rem", fontWeight: 300 }}>
             Dashboard Appearance
           </h2>
-          <p style={{ margin: "6px 0 0", fontSize: "0.84rem", color: "var(--ink-on-tile-muted)", lineHeight: 1.45 }}>
+          <p style={{ margin: "6px 0 0", fontSize: "0.86rem", color: "var(--ink-on-tile-muted)", lineHeight: 1.45 }}>
             Active surface:{" "}
             <strong style={{ color: "var(--ink-on-tile)" }}>
               {resolvedTheme === "silver" ? "2012 Metro Silver" : "Dark Charcoal"}
@@ -73,16 +70,13 @@ export function SettingsPivot({
       </section>
 
       {/* Tile 2: Audio & Sound Effects */}
-      <section
-        className="metro-tile metro-tile-slate metro-tile-static"
-        style={{ padding: "18px 18px", justifyContent: "space-between", gap: 16, minHeight: 270 }}
-      >
+      <section className="metro-tile metro-tile-slate metro-tile-static metro-settings-card">
         <div>
           <p className="metro-section-kicker">Audio</p>
           <h2 style={{ margin: 0, fontSize: "1.3rem", fontWeight: 300 }}>
             Console UI Sound
           </h2>
-          <p style={{ margin: "6px 0 0", fontSize: "0.84rem", color: "var(--ink-on-tile-muted)", lineHeight: 1.45 }}>
+          <p style={{ margin: "6px 0 0", fontSize: "0.86rem", color: "var(--ink-on-tile-muted)", lineHeight: 1.45 }}>
             Synthesized Web Audio pivot slides, tile focus ticks, Guide chimes, and achievement pops.
           </p>
         </div>
@@ -107,7 +101,7 @@ export function SettingsPivot({
               type="button"
               data-metro-tile="true"
               className="metro-btn"
-              style={{ fontSize: "0.78rem", padding: "7px 8px" }}
+              style={{ fontSize: "0.82rem", padding: "8px 10px" }}
               onClick={() => consoleSound.play("pivot")}
             >
               Test Slide
@@ -116,7 +110,7 @@ export function SettingsPivot({
               type="button"
               data-metro-tile="true"
               className="metro-btn"
-              style={{ fontSize: "0.78rem", padding: "7px 8px" }}
+              style={{ fontSize: "0.82rem", padding: "8px 10px" }}
               onClick={() => consoleSound.play("achievement")}
             >
               Test Pop
@@ -125,22 +119,23 @@ export function SettingsPivot({
         </div>
       </section>
 
-      {/* Tile 3: Controller, Shortcuts & Edge Status */}
-      <section
-        className="metro-tile metro-tile-slate metro-tile-static"
-        style={{ padding: "18px 18px", justifyContent: "space-between", gap: 14, minHeight: 270 }}
-      >
+      {/* Tile 3: Controls & Edge Status */}
+      <section className="metro-tile metro-tile-slate metro-tile-static metro-settings-card">
         <div>
           <p className="metro-section-kicker">System & Input</p>
           <h2 style={{ margin: 0, fontSize: "1.3rem", fontWeight: 300 }}>
-            Controller & Edge
+            <span className="metro-hide-mobile">Controller & Edge</span>
+            <span className="metro-show-mobile">Navigation & Edge</span>
           </h2>
-          <p style={{ margin: "6px 0 8px", fontSize: "0.82rem", color: "var(--ink-on-tile-muted)", lineHeight: 1.4 }}>
+          <p className="metro-hide-mobile" style={{ margin: "6px 0 8px", fontSize: "0.82rem", color: "var(--ink-on-tile-muted)", lineHeight: 1.4 }}>
             {gamepadName
               ? `Connected: ${gamepadName}${lastButton ? ` (${lastButton})` : ""}`
               : "Plug in an Xbox/USB controller or navigate with Arrow keys, Q/E, Enter, G, and Esc."}
           </p>
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 5 }}>
+          <p className="metro-show-mobile" style={{ margin: "6px 0 8px", fontSize: "0.86rem", color: "var(--ink-on-tile-muted)", lineHeight: 1.45 }}>
+            Swipe left or right anywhere to switch sections, use the bottom Metro bar, or tap Guide in the top right.
+          </p>
+          <div className="metro-hide-mobile" style={{ display: "flex", flexWrap: "wrap", gap: 5 }}>
             <span className="metro-tag">Q / E or LB / RB: Tabs</span>
             <span className="metro-tag">Arrows: Move Tile</span>
             <span className="metro-tag">Enter / A: Open</span>
@@ -159,7 +154,7 @@ export function SettingsPivot({
             borderTop: "1px solid var(--metro-hairline)",
           }}
         >
-          <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: "0.78rem", fontFamily: "var(--font-mono)" }}>
+          <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: "0.8rem", fontFamily: "var(--font-mono)" }}>
             <span className={`status-dot status-dot-${bmoState}`} />
             BMO: {bmoState}
           </span>
@@ -167,7 +162,7 @@ export function SettingsPivot({
             type="button"
             data-metro-tile="true"
             className="metro-btn"
-            style={{ padding: "5px 10px", fontSize: "0.74rem" }}
+            style={{ padding: "6px 12px", fontSize: "0.78rem" }}
             onClick={() => {
               consoleSound.play("focus");
               onRefreshBmo();

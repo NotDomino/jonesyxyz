@@ -56,7 +56,7 @@ export function ProjectsPivot({
             );
           })}
         </div>
-        <span style={{ fontSize: "0.78rem", color: "var(--ink-caption)" }}>
+        <span className="metro-filter-hint">
           Select any tile for specs, media, and links
         </span>
       </div>

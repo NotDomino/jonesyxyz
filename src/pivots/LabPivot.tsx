@@ -35,10 +35,12 @@ export function LabPivot({ onOpenProject }: LabPivotProps) {
 
   return (
     <div className="metro-grid-lab" data-spatial-grid="true">
-      {/* Left: Devlog Dispatches Grid */}
-      <div style={{ display: "grid", gap: "var(--tile-gap)", alignContent: "start" }}>
+      {/* Left on desktop, below captures on mobile: Devlog Dispatches Grid */}
+      <div className="metro-lab-feed">
         {DEVLOG_ENTRIES.map((entry) => {
-          const linkedProject = PROJECTS.find((p) => p.slug === entry.projectSlug);
+          const linkedProject = entry.projectSlug
+            ? PROJECTS.find((p) => p.slug === entry.projectSlug)
+            : undefined;
           return (
             <article
               key={entry.id}
@@ -67,7 +69,7 @@ export function LabPivot({ onOpenProject }: LabPivotProps) {
                 {entry.title}
               </h2>
 
-              <p style={{ margin: 0, fontSize: "0.86rem", color: "var(--ink-on-tile-muted)", lineHeight: 1.48 }}>
+              <p style={{ margin: 0, fontSize: "0.9rem", color: "var(--ink-on-tile-muted)", lineHeight: 1.5 }}>
                 {entry.body}
               </p>
 
@@ -89,8 +91,8 @@ export function LabPivot({ onOpenProject }: LabPivotProps) {
         })}
       </div>
 
-      {/* Right: Interactive Captures Bay + Next Up Tile */}
-      <aside style={{ display: "grid", gap: "var(--tile-gap)", alignContent: "start" }}>
+      {/* Right on desktop, first on mobile: Interactive Captures Bay + Next Up Tile */}
+      <aside className="metro-lab-aside">
         <section
           className="metro-tile metro-tile-slate metro-tile-static"
           style={{ padding: "14px 16px", justifyContent: "flex-start", gap: 10 }}
@@ -113,7 +115,7 @@ export function LabPivot({ onOpenProject }: LabPivotProps) {
             </button>
           </div>
 
-          <div style={{ display: "flex", gap: 4, flexWrap: "wrap" }}>
+          <div className="metro-lab-clips">
             {CLIPS.map((item) => (
               <button
                 key={item.id}

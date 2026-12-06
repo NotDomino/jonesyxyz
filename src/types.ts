@@ -41,7 +41,7 @@ export interface ProjectItem {
 export interface DevlogEntry {
   id: string;
   date: string;
-  projectSlug: string;
+  projectSlug?: string;
   projectLabel: string;
   tag: string;
   title: string;

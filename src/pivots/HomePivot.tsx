@@ -103,11 +103,9 @@ export function HomePivot({
           <div className="metro-tile-media">
             <ProjectCoverArt project={wikiedge} variant="metro" />
           </div>
-          <div className="metro-tile-scrim-soft" style={{ position: "relative", zIndex: 2 }}>
+          <div className="metro-tile-scrim-soft">
             <h2 className="metro-tile-title">{wikiedge.title}</h2>
-            <p className="metro-tile-subtitle" style={{ fontSize: "0.78rem" }}>
-              Offline Android AI
-            </p>
+            <p className="metro-tile-subtitle">Offline Android AI</p>
           </div>
         </button>
 
@@ -122,19 +120,18 @@ export function HomePivot({
           <div className="metro-tile-media">
             <ProjectCoverArt project={puregym} variant="metro" />
           </div>
-          <div className="metro-tile-scrim-soft" style={{ position: "relative", zIndex: 2 }}>
+          <div className="metro-tile-scrim-soft">
             <h2 className="metro-tile-title">PureGym Widget</h2>
-            <p className="metro-tile-subtitle" style={{ fontSize: "0.78rem" }}>
-              Omarchy Desktop Bar
-            </p>
+            <p className="metro-tile-subtitle">Omarchy Desktop Bar</p>
           </div>
         </button>
       </div>
 
-      {/* Subtle caption row matching reference screenshot's quiet lower-right metadata */}
+      {/* Subtle caption row */}
       <div className="metro-grid-caption">
-        <span>NotDomino · Indie Builds & Workbench</span>
-        <span>5 Featured Projects · jonesy.xyz</span>
+        <span className="metro-hide-mobile">NotDomino · Indie Builds & Workbench</span>
+        <span className="metro-hide-mobile">5 Featured Projects · jonesy.xyz</span>
+        <span className="metro-show-mobile">NotDomino · 5 Builds · Swipe Tabs</span>
       </div>
     </div>
   );

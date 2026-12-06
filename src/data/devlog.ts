@@ -45,7 +45,6 @@ export const DEVLOG_ENTRIES: DevlogEntry[] = [
   {
     id: "jonesyxyz-01",
     date: "2026-12-06",
-    projectSlug: "puregym-omarchy",
     projectLabel: "jonesy.xyz",
     tag: "Redesign",
     title: "Rebuilding jonesy.xyz as the 2012 Xbox 360 Metro Dashboard",

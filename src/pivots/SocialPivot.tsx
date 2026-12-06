@@ -25,16 +25,16 @@ export function SocialPivot({
   return (
     <div className="metro-grid-social" data-spatial-grid="true">
       {/* Left: NotDomino Gamercard + Quick Public Links */}
-      <div style={{ display: "grid", gap: "var(--tile-gap)", alignContent: "start" }}>
+      <div className="metro-social-primary">
         <section
           className="metro-tile metro-tile-slate metro-tile-static"
-          style={{ padding: "18px 20px", justifyContent: "flex-start", gap: 14 }}
+          style={{ padding: "16px 18px", justifyContent: "flex-start", gap: 14 }}
         >
-          <div style={{ display: "flex", alignItems: "center", gap: 16, flexWrap: "wrap" }}>
-            <GamerpicAvatar size={72} />
-            <div style={{ minWidth: 0, flex: 1 }}>
-              <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
-                <h2 style={{ margin: 0, fontSize: "1.55rem", fontWeight: 300, lineHeight: 1.1 }}>
+          <div className="metro-gamercard-header">
+            <GamerpicAvatar size={64} />
+            <div className="metro-gamercard-identity">
+              <div className="metro-gamercard-title-row">
+                <h2 style={{ margin: 0, fontSize: "1.45rem", fontWeight: 300, lineHeight: 1.1 }}>
                   NotDomino
                 </h2>
                 <span
@@ -44,10 +44,7 @@ export function SocialPivot({
                   LIVE · jonesy.xyz
                 </span>
               </div>
-              <p style={{ margin: "6px 0 8px", fontSize: "0.88rem", color: "var(--ink-on-tile-muted)", lineHeight: 1.45 }}>
-                Indie tinkerer building weird physics games, Discord music bots, offline Android AI, Linux desktop widgets, and fast client websites.
-              </p>
-              <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap", fontSize: "0.78rem", color: "var(--ink-on-tile-muted)" }}>
+              <div className="metro-gamercard-meta">
                 <span>
                   Rep:{" "}
                   <span style={{ color: "var(--orb-y)", letterSpacing: "0.08em" }} aria-label="5 out of 5 stars">
@@ -60,12 +57,16 @@ export function SocialPivot({
             </div>
           </div>
 
+          <p style={{ margin: 0, fontSize: "0.9rem", color: "var(--ink-on-tile-muted)", lineHeight: 1.5 }}>
+            Indie tinkerer building weird physics games, Discord music bots, offline Android AI, Linux desktop widgets, and fast client websites.
+          </p>
+
           {/* Gamerscore Meter */}
           <div>
-            <div style={{ display: "flex", justifyContent: "space-between", fontSize: "0.76rem", color: "var(--ink-on-tile-muted)", marginBottom: 6 }}>
+            <div style={{ display: "flex", justifyContent: "space-between", fontSize: "0.78rem", color: "var(--ink-on-tile-muted)", marginBottom: 6 }}>
               <span>Dashboard Progress</span>
               <span style={{ fontFamily: "var(--font-mono)" }}>
-                {unlockedIds.length} / {ACHIEVEMENTS.length} achievements
+                {unlockedIds.length} / {ACHIEVEMENTS.length} unlocked
               </span>
             </div>
             <div style={{ height: 6, background: "oklch(0.14 0.008 244)", overflow: "hidden" }}>
@@ -81,7 +82,7 @@ export function SocialPivot({
         </section>
 
         {/* Action Link Tiles */}
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: "var(--tile-gap)" }}>
+        <div className="metro-social-links">
           <a
             href="https://github.com/NotDomino"
             target="_blank"
@@ -96,7 +97,7 @@ export function SocialPivot({
             </div>
             <div>
               <div className="metro-tile-title">@NotDomino</div>
-              <div className="metro-tile-subtitle" style={{ fontSize: "0.78rem" }}>
+              <div className="metro-tile-subtitle" style={{ fontSize: "0.8rem" }}>
                 Open-source repos
               </div>
             </div>
@@ -119,7 +120,7 @@ export function SocialPivot({
             </div>
             <div>
               <div className="metro-tile-title">BMO Web Deck</div>
-              <div className="metro-tile-subtitle" style={{ fontSize: "0.78rem" }}>
+              <div className="metro-tile-subtitle" style={{ fontSize: "0.8rem" }}>
                 bmo.jonesy.xyz
               </div>
             </div>
@@ -127,20 +128,20 @@ export function SocialPivot({
         </div>
 
         {/* Live BMO Signal Bar */}
-        <div
-          className="metro-tile metro-tile-slate metro-tile-static"
-          style={{ padding: "12px 16px", flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 10, flexWrap: "wrap" }}
-        >
-          <div style={{ fontSize: "0.82rem", color: "var(--ink-on-tile-muted)" }}>
-            BMO Audio Engine: <strong style={{ color: "var(--ink-on-tile)" }}>{bmoStatus?.lavalinkOnline ? "Lavalink Connected" : "Offline"}</strong>
+        <div className="metro-tile metro-tile-slate metro-tile-static metro-bmo-bar">
+          <div style={{ fontSize: "0.84rem", color: "var(--ink-on-tile-muted)", lineHeight: 1.4 }}>
+            BMO Audio Engine:{" "}
+            <strong style={{ color: "var(--ink-on-tile)" }}>
+              {bmoStatus?.lavalinkOnline ? "Lavalink Connected" : "Offline"}
+            </strong>
             {bmoStatus?.uptime ? ` · Uptime ${bmoStatus.uptime}` : ""}
           </div>
-          <div style={{ display: "flex", gap: 6 }}>
+          <div className="metro-bmo-bar-actions" style={{ display: "flex", gap: 6 }}>
             <button
               type="button"
               className="metro-btn"
               data-metro-tile="true"
-              style={{ padding: "5px 11px", fontSize: "0.76rem" }}
+              style={{ padding: "6px 12px", fontSize: "0.78rem" }}
               onClick={() => {
                 consoleSound.play("focus");
                 onRefreshBmo();
@@ -152,7 +153,7 @@ export function SocialPivot({
               type="button"
               className="metro-btn metro-btn-green"
               data-metro-tile="true"
-              style={{ padding: "5px 11px", fontSize: "0.76rem" }}
+              style={{ padding: "6px 12px", fontSize: "0.78rem" }}
               onClick={() => onOpenProject(bmo)}
             >
               Specs
@@ -171,7 +172,7 @@ export function SocialPivot({
             <p className="metro-section-kicker" style={{ margin: 0 }}>
               Achievements
             </p>
-            <div style={{ fontFamily: "var(--font-mono)", fontSize: "0.88rem", fontWeight: 600 }}>
+            <div style={{ fontFamily: "var(--font-mono)", fontSize: "0.9rem", fontWeight: 600 }}>
               {gamerscore} / {MAX_GAMERSCORE}G
             </div>
           </div>
@@ -180,7 +181,7 @@ export function SocialPivot({
               type="button"
               className="metro-btn"
               data-metro-tile="true"
-              style={{ padding: "4px 10px", fontSize: "0.74rem" }}
+              style={{ padding: "5px 12px", fontSize: "0.76rem" }}
               onClick={() => {
                 consoleSound.play("back");
                 resetAll();
@@ -197,46 +198,60 @@ export function SocialPivot({
             return (
               <div
                 key={item.id}
+                className="metro-achievement-row"
                 style={{
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                  gap: 10,
-                  padding: "9px 11px",
                   background: unlocked ? "var(--tile-slate-alt)" : "oklch(0.18 0.008 244 / 0.75)",
-                  opacity: unlocked ? 1 : 0.7,
+                  opacity: unlocked ? 1 : 0.76,
                 }}
               >
-                <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}>
+                <div style={{ display: "flex", alignItems: "flex-start", gap: 10, minWidth: 0, flex: 1 }}>
                   <span
                     aria-hidden="true"
                     style={{
-                      width: 30,
-                      height: 30,
+                      width: 34,
+                      height: 34,
                       display: "grid",
                       placeItems: "center",
                       flexShrink: 0,
                       fontFamily: "var(--font-mono)",
                       fontWeight: 600,
-                      fontSize: "0.7rem",
+                      fontSize: "0.72rem",
                       background: unlocked ? "var(--metro-green)" : "oklch(0.28 0.008 242)",
                       color: "var(--ink-on-tile)",
                     }}
                   >
                     {item.gamerscore}G
                   </span>
-                  <div style={{ minWidth: 0 }}>
-                    <div style={{ fontWeight: 600, fontSize: "0.88rem", lineHeight: 1.2 }}>
-                      {item.title}
+                  <div style={{ minWidth: 0, flex: 1 }}>
+                    <div
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "space-between",
+                        gap: 8,
+                        flexWrap: "wrap",
+                      }}
+                    >
+                      <span style={{ fontWeight: 600, fontSize: "0.9rem", lineHeight: 1.2 }}>
+                        {item.title}
+                      </span>
+                      <span
+                        className="metro-tag"
+                        style={{
+                          padding: "2px 6px",
+                          fontSize: "0.64rem",
+                          background: unlocked ? "var(--metro-green-soft)" : undefined,
+                          color: unlocked ? "var(--ink-on-tile)" : undefined,
+                        }}
+                      >
+                        {unlocked ? "UNLOCKED" : "LOCKED"}
+                      </span>
                     </div>
-                    <div style={{ fontSize: "0.75rem", color: "var(--ink-on-tile-muted)" }}>
+                    <div style={{ marginTop: 3, fontSize: "0.78rem", color: "var(--ink-on-tile-muted)", lineHeight: 1.38 }}>
                       {item.description}
                     </div>
                   </div>
                 </div>
-                <span className="metro-tag" style={{ flexShrink: 0 }}>
-                  {unlocked ? "UNLOCKED" : "LOCKED"}
-                </span>
               </div>
             );
           })}

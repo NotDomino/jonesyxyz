@@ -38,12 +38,21 @@
   --sheet-panel-alt: oklch(0.18 0.008 244);
   --sheet-border: oklch(0.42 0.01 242 / 0.55);
 
+  /* Mobile Chrome & Bottom Dock (Metro Silver) */
+  --mobile-dock-height: 60px;
+  --mobile-topbar-bg: oklch(0.21 0.009 242 / 0.92);
+  --dock-bg: oklch(0.19 0.009 242 / 0.96);
+  --dock-border: oklch(1 0 0 / 0.14);
+  --dock-active-bg: oklch(0.27 0.012 242 / 0.9);
+  --ink-dock-idle: oklch(0.84 0.006 240 / 0.72);
+
   /* Typography Ink */
   --ink-pivot-active: oklch(0.99 0.003 240);
   --ink-pivot-idle: oklch(0.93 0.004 240 / 0.62);
   --ink-pivot-hover: oklch(0.98 0.003 240 / 0.9);
   --ink-on-tile: oklch(0.985 0.003 240);
   --ink-on-tile-muted: oklch(0.88 0.006 240 / 0.78);
+  --ink-on-green-muted: oklch(0.99 0.003 240 / 0.9);
   --ink-footer: oklch(0.97 0.004 240);
   --ink-footer-subtle: oklch(0.26 0.008 242 / 0.72);
   --ink-caption: oklch(0.96 0.004 240 / 0.66);
@@ -88,6 +97,12 @@
   --sheet-panel: oklch(0.21 0.01 246);
   --sheet-panel-alt: oklch(0.12 0.009 248);
   --sheet-border: oklch(0.36 0.012 246 / 0.65);
+
+  --mobile-topbar-bg: oklch(0.12 0.009 246 / 0.94);
+  --dock-bg: oklch(0.12 0.01 246 / 0.97);
+  --dock-border: oklch(1 0 0 / 0.12);
+  --dock-active-bg: oklch(0.2 0.012 246 / 0.92);
+  --ink-dock-idle: oklch(0.78 0.006 240 / 0.68);
 
   --ink-pivot-idle: oklch(0.86 0.006 240 / 0.52);
   --ink-footer: oklch(0.92 0.006 240);

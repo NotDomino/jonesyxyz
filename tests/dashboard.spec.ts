@@ -82,11 +82,26 @@ test.describe("jonesy.xyz 2012 Xbox 360 Metro Dashboard", () => {
     await expect(page.locator("html")).toHaveAttribute("data-theme", "carbon");
     await maybeShot(page, "06-settings-dark");
 
-    // Open Xbox Guide via top-right Gamercard trigger
+    // Open Xbox Guide via top-right Gamercard trigger (defaults to center NotDomino blade)
     await page.getByTestId("guide-orb-button").click();
     const guide = page.getByTestId("guide-drawer");
     await expect(guide).toBeVisible();
+    await expect(guide.getByTestId("guide-blade-links")).toBeVisible();
+    await expect(guide.getByTestId("guide-blade-settings")).toBeVisible();
+    // Ensure dashboard tabs list was removed from Guide
+    await expect(guide.getByText("Dashboard Tabs")).toHaveCount(0);
     await maybeShot(page, "07-guide-dark");
+
+    // Switch to Settings blade inside Guide, verify theme rows, then switch back
+    await guide.getByTestId("guide-blade-settings").click();
+    await expect(guide.getByTestId("guide-theme-silver")).toBeVisible();
+    await maybeShot(page, "07b-guide-settings-blade");
+
+    // Switch back to NotDomino blade and open inline Achievements sub-view
+    await guide.getByTestId("guide-blade-profile").click();
+    await guide.getByTestId("guide-open-achievements").click();
+    await expect(guide.getByTestId("guide-achievements-view")).toBeVisible();
+
     await page.keyboard.press("Escape");
     await expect(guide).not.toBeVisible();
 
@@ -95,6 +110,16 @@ test.describe("jonesy.xyz 2012 Xbox 360 Metro Dashboard", () => {
     await expect(page.getByTestId("active-pivot")).toHaveAttribute("data-active-pivot", "home");
     await maybeShot(page, "08-home-dark");
 
+    // Also capture Guide in default Metro Silver on home for visual review
+    await page.getByTestId("guide-orb-button").click();
+    await guide.getByTestId("guide-blade-settings").click();
+    await guide.getByTestId("guide-theme-silver").click();
+    await guide.getByTestId("guide-blade-profile").click();
+    await maybeShot(page, "08b-guide-silver");
+    await guide.getByTestId("guide-blade-settings").click();
+    await guide.getByTestId("guide-theme-carbon").click();
+    await page.keyboard.press("Escape");
+
     // Reload and confirm Dark Charcoal persisted
     await page.reload();
     await expect(page.locator("html")).toHaveAttribute("data-theme", "carbon");
@@ -102,7 +127,15 @@ test.describe("jonesy.xyz 2012 Xbox 360 Metro Dashboard", () => {
     expect(errors).toEqual([]);
   });
 
-  test("mobile viewport renders cleanly with zero horizontal overflow", async ({ page }) => {
+  test("mobile viewport has docked bottom tabs, hidden controller buttons, swipeable pivots, and zero overflow", async ({
+    page,
+  }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (err) => errors.push(err.message));
+    page.on("console", (msg) => {
+      if (msg.type() === "error") errors.push(msg.text());
+    });
+
     await page.route("**/api/bmo-status", async (route) => {
       await route.fulfill({
         status: 200,
@@ -122,18 +155,81 @@ test.describe("jonesy.xyz 2012 Xbox 360 Metro Dashboard", () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/");
 
-    await expect(page.getByTestId("pivot-tab-projects")).toBeVisible();
+    // Controller prompt footer must be completely hidden on mobile
+    await expect(page.getByTestId("metro-footer")).toBeHidden();
+
+    // Bottom tab bar must be docked below the swipeable pager with all 5 tabs visible
+    const tablist = page.getByTestId("pivot-tablist");
+    const pager = page.getByTestId("active-pivot");
+    await expect(tablist).toBeVisible();
+    for (const id of ["home", "projects", "lab", "social", "settings"]) {
+      await expect(page.getByTestId(`pivot-tab-${id}`)).toBeVisible();
+    }
+    const [tabBox, pagerBox] = await Promise.all([tablist.boundingBox(), pager.boundingBox()]);
+    expect(tabBox).not.toBeNull();
+    expect(pagerBox).not.toBeNull();
+    expect(tabBox!.y).toBeGreaterThanOrEqual(pagerBox!.y + pagerBox!.height - 2);
+    expect(tabBox!.y + tabBox!.height).toBeGreaterThanOrEqual(820);
+
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
     );
     expect(overflow).toBeLessThanOrEqual(1);
     await maybeShot(page, "09-mobile-home");
 
+    // Swipe horizontally through projects -> lab -> social -> settings
+    const swipeToSlide = async (index: number, expectedPivot: string) => {
+      await pager.evaluate((el, idx) => {
+        el.scrollTo({ left: idx * el.clientWidth, behavior: "auto" });
+      }, index);
+      await expect(pager).toHaveAttribute("data-active-pivot", expectedPivot);
+      await expect(page.getByTestId(`pivot-tab-${expectedPivot}`)).toHaveAttribute("aria-selected", "true");
+    };
+
+    await swipeToSlide(1, "projects");
+    await maybeShot(page, "10-mobile-projects");
+
+    await swipeToSlide(2, "lab");
+    await maybeShot(page, "11-mobile-lab");
+
+    await swipeToSlide(3, "social");
+    await maybeShot(page, "12-mobile-social");
+
+    await swipeToSlide(4, "settings");
+    await maybeShot(page, "13-mobile-settings");
+
+    // Tapping a bottom tab jumps back to projects and opens a project dossier cleanly
     await page.getByTestId("pivot-tab-projects").click();
-    await expect(page.getByTestId("active-pivot")).toHaveAttribute("data-active-pivot", "projects");
-    const overflowProjects = await page.evaluate(
+    await expect(pager).toHaveAttribute("data-active-pivot", "projects");
+    await page.getByTestId("project-tile-wikiedge").click();
+    const detailDialog = page.getByTestId("project-detail-dialog");
+    await expect(detailDialog).toBeVisible();
+    await maybeShot(page, "14-mobile-dialog");
+    await page.keyboard.press("Escape");
+    await expect(detailDialog).not.toBeVisible();
+
+    // Open Xbox Guide on mobile and verify zero horizontal overflow and no controller face-button bar
+    await page.getByTestId("guide-orb-button").click();
+    const guide = page.getByTestId("guide-drawer");
+    await expect(guide).toBeVisible();
+    await expect(guide.locator(".guide360-footer")).toBeHidden();
+    const overflowGuide = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
     );
-    expect(overflowProjects).toBeLessThanOrEqual(1);
+    expect(overflowGuide).toBeLessThanOrEqual(1);
+    await maybeShot(page, "15-mobile-guide");
+    await page.keyboard.press("Escape");
+
+    // Narrow Android phone check (360x800)
+    await page.setViewportSize({ width: 360, height: 800 });
+    await page.getByTestId("pivot-tab-home").click();
+    await expect(pager).toHaveAttribute("data-active-pivot", "home");
+    const overflow360 = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow360).toBeLessThanOrEqual(1);
+    await maybeShot(page, "16-mobile-360-home");
+
+    expect(errors).toEqual([]);
   });
 });

@@ -106,3 +106,82 @@ export function PivotPeekIcon({
   if (kind === "social") return <SocialGlyph size={size} />;
   return <SettingsGlyph size={size} />;
 }
+
+export function MobileTabGlyph({
+  kind,
+  size = 20,
+}: {
+  kind: "home" | "projects" | "lab" | "social" | "settings";
+  size?: number;
+}) {
+  if (kind === "home") {
+    return (
+      <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path
+          d="M3 10.5L12 3L21 10.5V20.5H14.5V14.5H9.5V20.5H3V10.5Z"
+          stroke="currentColor"
+          strokeWidth="1.9"
+          strokeLinejoin="miter"
+        />
+      </svg>
+    );
+  }
+
+  if (kind === "projects") {
+    return (
+      <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <rect x="3.5" y="3.5" width="7" height="7" fill="currentColor" />
+        <rect x="13.5" y="3.5" width="7" height="7" fill="currentColor" />
+        <rect x="3.5" y="13.5" width="7" height="7" fill="currentColor" />
+        <rect x="13.5" y="13.5" width="7" height="7" fill="currentColor" opacity="0.65" />
+      </svg>
+    );
+  }
+
+  if (kind === "lab") {
+    return (
+      <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path
+          d="M9 3.5H15M10 3.5V9.5L4.8 18.4C4.2 19.4 4.9 20.5 6 20.5H18C19.1 20.5 19.8 19.4 19.2 18.4L14 9.5V3.5"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinecap="square"
+        />
+        <path d="M7.5 15H16.5L18.4 19H5.6L7.5 15Z" fill="currentColor" opacity="0.85" />
+      </svg>
+    );
+  }
+
+  if (kind === "social") {
+    return (
+      <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <circle cx="9.5" cy="8" r="3.2" stroke="currentColor" strokeWidth="1.8" />
+        <path
+          d="M3.5 19.5C3.5 16 6.1 13.8 9.5 13.8C12.9 13.8 15.5 16 15.5 19.5"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinecap="square"
+        />
+        <circle cx="16.8" cy="9.2" r="2.2" stroke="currentColor" strokeWidth="1.6" opacity="0.78" />
+        <path
+          d="M15.8 14.3C18.2 14.6 20.3 16.4 20.5 19.5"
+          stroke="currentColor"
+          strokeWidth="1.6"
+          strokeLinecap="square"
+          opacity="0.78"
+        />
+      </svg>
+    );
+  }
+
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path
+        fillRule="evenodd"
+        clipRule="evenodd"
+        d="M10.2 3H13.8L14.5 5.6C15.2 5.9 15.9 6.3 16.5 6.8L19.1 6L20.9 9.1L18.9 11C19 11.3 19 11.7 19 12C19 12.3 19 12.7 18.9 13L20.9 14.9L19.1 18L16.5 17.2C15.9 17.7 15.2 18.1 14.5 18.4L13.8 21H10.2L9.5 18.4C8.8 18.1 8.1 17.7 7.5 17.2L4.9 18L3.1 14.9L5.1 13C5 12.7 5 12.3 5 12C5 11.7 5 11.3 5.1 11L3.1 9.1L4.9 6L7.5 6.8C8.1 6.3 8.8 5.9 9.5 5.6L10.2 3ZM12 8.75C10.2 8.75 8.75 10.2 8.75 12C8.75 13.8 10.2 15.25 12 15.25C13.8 15.25 15.25 13.8 15.25 12C15.25 10.2 13.8 8.75 12 8.75Z"
+        fill="currentColor"
+      />
+    </svg>
+  );
+}
